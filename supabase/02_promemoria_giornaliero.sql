@@ -10,9 +10,9 @@ select cron.schedule(
   '0 7 * * *',
   $$
   select net.http_post(
-    url     := 'https://IL-TUO-PROJECT-REF.supabase.co/functions/v1/send-reminders',
+    url     := 'https://oygvjkwhrmexzeffxrcq.supabase.co/functions/v1/send-reminders',
     headers := jsonb_build_object('Content-Type', 'application/json',
-                                  'x-cron-secret', 'IL-TUO-CRON-SECRET'),
+                                  'x-cron-secret', 'P_JeJfiEZGBOVPRGSRa5vOuKNunyHMS9'),
     body    := '{}'::jsonb
   );
   $$
