@@ -189,11 +189,16 @@ function supaApi(sb) {
     },
     async deletePush(endpoint) { must(await sb.from("push_subscriptions").delete().eq("endpoint", endpoint)); },
     async testPush() {
-      const { data, error } = await sb.functions.invoke("send-reminders", { body: { test: true } });
+      const { data, error } = await sb.functions.invoke("send-reminders", { body: { test: true, vapid: CFG.VAPID_PUBLIC_KEY } });
       if (error) {
-        let msg = error.message;
-        try { const b = await error.context.json(); if (b.error) msg = b.error; } catch { /* niente dettagli */ }
-        throw new Error(msg);
+        const status = error.context?.status;
+        let detail = "";
+        try { const t = await error.context.text(); try { const b = JSON.parse(t); detail = b.error || b.message || b.msg || b.code || t; } catch { detail = t; } } catch { /* niente dettagli */ }
+        let msg = detail || error.message;
+        if (status === 404 && !detail.includes("dispositivo")) msg = "Funzione \"send-reminders\" non trovata: controlla che il nome sia esatto e che sia pubblicata.";
+        else if (status === 401 && /jwt/i.test(detail)) msg = "Nella funzione send-reminders disattiva \"Verify JWT\" (Enforce JWT verification) e salva.";
+        else if (/BOOT_ERROR|WORKER/i.test(detail)) msg = "La funzione non si avvia: ripubblica il codice aggiornato di send-reminders e controlla i Secrets.";
+        throw new Error(`${msg}${status ? ` [${status}]` : ""}`);
       }
       return data;
     },
@@ -276,13 +281,22 @@ const state = { bikes: [], tasks: [], logs: [], photos: {}, email: "", diaryBike
 const bikeById = (id) => state.bikes.find((b) => b.id === id);
 const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
+// Tiene solo "https://xxxx.supabase.co": toglie /rest/v1/, barre finali e spazi copiati per errore
+function supabaseBaseUrl(raw) {
+  let u;
+  try { u = new URL(String(raw).trim()); } catch { throw new Error("SUPABASE_URL in config.js non è un indirizzo valido"); }
+  if (/(^|\.)supabase\.com$/.test(u.hostname))
+    throw new Error("In config.js hai messo l'indirizzo della dashboard. Serve il Project URL, tipo https://abcdefghijkl.supabase.co");
+  return u.origin;
+}
+
 async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try {
     if (DEMO) api = demoApi();
     else {
       const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-      api = supaApi(createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY));
+      api = supaApi(createClient(supabaseBaseUrl(CFG.SUPABASE_URL), CFG.SUPABASE_ANON_KEY.trim()));
     }
     const sess = await api.session();
     if (!sess) return renderLogin();
@@ -586,7 +600,7 @@ async function onAction(e) {
         if (!await ask("Cancellare i dati di prova e ripartire dall'esempio?", "Azzera")) return;
         api.reset(); await reload(); return;
     }
-  } catch (err) { toast(err.message || String(err)); }
+  } catch (err) { const m = err.message || String(err); toast(m, Math.max(3200, m.length * 60)); }
 }
 
 // Finestra di conferma interna (confirm() nativo non è affidabile in tutte le app)
