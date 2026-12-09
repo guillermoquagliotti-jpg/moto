@@ -28,6 +28,7 @@ const SPECS = [
     ["air_filter", "Filtro aria", "Codice o modello"],
     ["spark", "Candele", "Es. NGK CR9EK × 2"],
     ["coolant", "Liquido refrigerante", "Es. pronto all'uso, 1,5 L"],
+    ["mix", "Miscela (2 tempi)", "Es. 2% oppure 50:1"],
   ]],
   ["Freni", [
     ["brake_fluid", "Liquido freni", "Es. DOT 4"],
@@ -353,6 +354,7 @@ const TABS = [
   ["scadenze", "Scadenze", '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>'],
   ["moto", "Moto", '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l-1-3H7M14 9l1.5-3H18"/>'],
   ["diario", "Diario", '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>'],
+  ["miscela", "Miscela", '<path d="M9 3h6M10 3v5L5.5 17a2.5 2.5 0 0 0 2.2 4h8.6a2.5 2.5 0 0 0 2.2-4L14 8V3"/><path d="M7.5 14h9"/>'],
   ["impostazioni", "Altro", '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'],
 ];
 
@@ -368,6 +370,9 @@ function renderShell() {
   $("#app").addEventListener("change", (e) => {
     if (e.target.id === "diary-filter") { state.diaryBike = e.target.value; route(); }
   });
+  $("#app").addEventListener("input", (e) => {
+    if (e.target.matches("#mix-pct, #mix-l")) { mixSet(e.target.id === "mix-pct" ? "pct" : "l", e.target.value); updateMix(false); }
+  });
 }
 
 function route() {
@@ -378,6 +383,7 @@ function route() {
   if (view === "moto") html = id ? viewBike(id) : viewBikes();
   else if (view === "diario") html = viewDiary();
   else if (view === "impostazioni") html = viewSettings();
+  else if (view === "miscela") html = viewMix();
   else html = viewDue();
   main.innerHTML = html;
   if (view === "impostazioni") refreshPushStatus();
@@ -485,6 +491,70 @@ function specsSection(b) {
   </div><p class="hint">Tocca un valore per copiarlo.</p>`;
 }
 
+// ---------------- calcolo miscela ----------------
+const MIX_KEY = "moto-miscela";
+const MIX_PCTS = [1, 2, 2.5, 3, 4];
+const MIX_LITERS = [1, 2, 5, 10, 15, 20];
+const num = (v) => { const n = parseFloat(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
+const fmtNum = (n, d = 1) => n.toLocaleString("it-IT", { maximumFractionDigits: d });
+function mixGet() { try { return { pct: "2", l: "5", ...JSON.parse(store.get(MIX_KEY)) }; } catch { return { pct: "2", l: "5" }; } }
+function mixSet(k, v) { const m = mixGet(); m[k] = String(v); try { store.set(MIX_KEY, JSON.stringify(m)); } catch { /* pazienza */ } }
+
+// "2", "2%", "2,5 %" -> percentuale; "50:1" o "1:50" -> percentuale equivalente
+function parseMix(txt) {
+  const t = String(txt || "").replace(",", ".");
+  const r = t.match(/(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)/);
+  if (r) { const a = +r[1], b = +r[2]; const ratio = Math.max(a, b) / Math.min(a, b); return ratio > 0 ? 100 / ratio : NaN; }
+  const p = t.match(/(\d+(?:\.\d+)?)/);
+  return p ? +p[1] : NaN;
+}
+
+function mixResult() {
+  const m = mixGet(), pct = num(m.pct), l = num(m.l);
+  if (!(pct > 0 && pct <= 10)) return { err: "Percentuale tra 0,1 e 10" };
+  if (!(l > 0 && l <= 200)) return { err: "Litri tra 0,1 e 200" };
+  const ml = l * 10 * pct; // l × 1000 × pct/100
+  return { ml, perL: 10 * pct, ratio: 100 / pct, pct, l };
+}
+
+function mixResultHtml() {
+  const r = mixResult();
+  if (r.err) return `<div class="mix-big muted">—</div><p class="mix-sub">${r.err}</p>`;
+  return `<div class="mix-big">${fmtNum(r.ml, r.ml < 100 ? 1 : 0)} <small>ml di olio</small></div>
+    <p class="mix-sub">per ${fmtNum(r.l)} L di benzina · rapporto ${fmtNum(r.ratio)}:1 · ${fmtNum(r.perL)} ml per litro</p>`;
+}
+
+function viewMix() {
+  const m = mixGet();
+  const bikesMix = state.bikes.map((b) => ({ b, pct: parseMix(b.specs?.mix) })).filter((x) => x.pct > 0 && x.pct <= 10);
+  const chip = (action, v, label, cur) => `<button class="chip ${num(cur) === v ? "on" : ""}" data-action="${action}" data-value="${v}">${label}</button>`;
+  return `
+    <h1 class="title">Miscela</h1>
+    <div class="mix-card" id="mix-out" aria-live="polite">${mixResultHtml()}</div>
+    ${bikesMix.length ? `<h2 class="section">Dalle tue moto</h2><div class="chips">${bikesMix.map(({ b, pct }) =>
+      `<button class="chip ${num(m.pct) === +pct.toFixed(2) ? "on" : ""}" data-action="mix-pct" data-value="${+pct.toFixed(2)}">${esc(b.name)} · ${fmtNum(pct, 2)}%</button>`).join("")}</div>` : ""}
+    <h2 class="section">Percentuale di olio</h2>
+    <div class="list"><div class="row static mix-row">
+      <input id="mix-pct" type="text" inputmode="decimal" value="${esc(m.pct)}" aria-label="Percentuale di olio"><span class="unit">%</span>
+    </div></div>
+    <div class="chips">${MIX_PCTS.map((v) => chip("mix-pct", v, `${fmtNum(v)}% <small>${fmtNum(100 / v)}:1</small>`, m.pct)).join("")}</div>
+    <h2 class="section">Benzina</h2>
+    <div class="list"><div class="row static mix-row">
+      <input id="mix-l" type="text" inputmode="decimal" value="${esc(m.l)}" aria-label="Litri di benzina"><span class="unit">litri</span>
+    </div></div>
+    <div class="chips">${MIX_LITERS.map((v) => chip("mix-l", v, `${v} L`, m.l)).join("")}</div>
+    <p class="hint">Controlla sempre la percentuale indicata dal costruttore della moto e dell'olio. Puoi salvarla nella scheda tecnica di ogni moto (campo Miscela): comparirà qui come scorciatoia.</p>`;
+}
+
+// full = true quando cambia da un pulsante (aggiorna anche i campi e le scorciatoie)
+function updateMix(full) {
+  if (full) { route(); return; }
+  const out = $("#mix-out"); if (out) out.innerHTML = mixResultHtml();
+  const m = mixGet();
+  document.querySelectorAll('.chip[data-action="mix-pct"]').forEach((c) => c.classList.toggle("on", num(c.dataset.value) === num(m.pct)));
+  document.querySelectorAll('.chip[data-action="mix-l"]').forEach((c) => c.classList.toggle("on", num(c.dataset.value) === num(m.l)));
+}
+
 function viewDiary() {
   const ls = state.logs.filter((l) => !state.diaryBike || l.bike_id === state.diaryBike);
   let html = "", month = "";
@@ -571,6 +641,8 @@ async function onAction(e) {
       case "add-bike": return openBikeForm();
       case "edit-bike": return openBikeForm(bikeById(id));
       case "edit-specs": return openSpecsForm(bikeById(id));
+      case "mix-pct": mixSet("pct", el.dataset.value.replace(".", ",")); return updateMix(true);
+      case "mix-l": mixSet("l", el.dataset.value.replace(".", ",")); return updateMix(true);
       case "copy":
         try { await navigator.clipboard.writeText(el.dataset.value); toast("Copiato: " + el.dataset.value); }
         catch { toast(el.dataset.value); }
