@@ -4,5 +4,5 @@
 window.APP_CONFIG = {
   SUPABASE_URL: "https://oygvjkwhrmexzeffxrcq.supabase.co",       // es. "https://abcdefghijkl.supabase.co"
   SUPABASE_ANON_KEY: "sb_publishable_UH2iYTtL3DDDy1G88L5lsA_6hf8A607",  // chiave "anon" / "publishable" del progetto
-  VAPID_PUBLIC_KEY: "BHmep03GtttAjs__N51p5kN0CFnMBjIBese8QplTncUcUZUk1mBUBz7rJXrKdkjrR5gwQEz1f0QwLesqLL4a5dg",   // chiave pubblica generata con strumenti/chiavi.html
+  VAPID_PUBLIC_KEY: "BOO6Qz41xV65UbBd3_CEnhSetyfXu3qX0YLO9vFF3vbzTJ1bvVbowHEEaey6j0oxLSlZJBQAnVcuDFH3xQ1YTf0",   // chiave pubblica generata con strumenti/chiavi.html
 };
