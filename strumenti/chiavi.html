@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genera chiavi notifiche</title>
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 680px; margin: 0 auto; padding: 24px; color: #1c1c1e; }
+  h1 { font-size: 24px; }
+  button { font: inherit; padding: 10px 18px; border: 0; border-radius: 10px; background: #e8590c; color: #fff; font-weight: 600; cursor: pointer; }
+  .k { margin: 16px 0; }
+  .k b { display: block; font-size: 14px; }
+  .k code { display: block; word-break: break-all; background: #f2f2f7; padding: 10px; border-radius: 8px; font-size: 14px; user-select: all; }
+  .warn { background: #fff1d6; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Chiavi per le notifiche</h1>
+<p>Genera le chiavi una sola volta. Vengono create qui nel browser e non vengono inviate da nessuna parte.</p>
+<button id="go">Genera chiavi</button>
+<div id="out"></div>
+<script>
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+document.getElementById("go").onclick = async () => {
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const pub = b64url(await crypto.subtle.exportKey("raw", kp.publicKey));
+  const priv = (await crypto.subtle.exportKey("jwk", kp.privateKey)).d;
+  const secret = b64url(crypto.getRandomValues(new Uint8Array(24)));
+  document.getElementById("out").innerHTML = `
+    <div class="k"><b>VAPID_PUBLIC_KEY: va in config.js E nei Secrets di Supabase</b><code>${pub}</code></div>
+    <div class="k"><b>VAPID_PRIVATE_KEY: SOLO nei Secrets di Supabase, non metterla mai in config.js</b><code>${priv}</code></div>
+    <div class="k"><b>CRON_SECRET: nei Secrets di Supabase e in 02_promemoria_giornaliero.sql</b><code>${secret}</code></div>
+    <p class="warn">Copiale subito in un posto sicuro (per esempio una nota protetta). Se ricarichi la pagina ne escono di nuove.
+    Se un giorno cambi le chiavi VAPID, ognuno dovrà riattivare le notifiche dall'app.</p>`;
+};
+</script>
+</body>
+</html>
