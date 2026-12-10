@@ -212,3 +212,34 @@ fieldset.spec-fs { display: flex; flex-direction: column; gap: 10px; }
 .chip.on { background: var(--accent); color: var(--accent-text); box-shadow: none; }
 .chip.on small { color: inherit; opacity: 0.8; }
 .tabbar a span { white-space: nowrap; }
+
+/* Pezzi, costi e conti */
+.items { display: flex; flex-direction: column; gap: 10px; }
+.item { background: var(--card); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.item > input { margin: 0; }
+.item-nums { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 40px; gap: 8px; align-items: end; }
+.item-nums input { margin-top: 2px; }
+.item-del { border: 0; background: var(--late-bg); color: var(--late); border-radius: 10px; height: 46px; font-size: 22px; line-height: 1; }
+.items-fs { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.items-fs > .btn { align-self: flex-start; }
+.items-total { margin: 0; font-weight: 700; font-size: 17px; }
+.items-total:empty { display: none; }
+.money { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.owed { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--soon-bg); color: var(--soon); border-radius: var(--radius); padding: 12px 14px; margin-top: 12px; font-size: 15px; }
+.owed b { font-size: 17px; }
+.bill-items { list-style: none; margin: 6px 0 0; padding: 0; font-size: 14px; }
+.bill-items li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; color: var(--muted); }
+.bill-items b { font-weight: 600; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bill-items small { white-space: nowrap; }
+.center-btns { justify-content: center; margin-top: 14px; }
+.bike-card-info small { font-size: 13px; margin-top: -4px; }
+a.row { color: var(--text); }
+textarea[readonly] { font-size: 14px; }
+
+/* Lavori raggruppati per giorno */
+.list.day + .list.day, .paid .list.day + .list.day { margin-top: 10px; }
+.day-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.day-head + .row { border-top: 0.5px solid var(--line); }
+.day-date { font-weight: 700; }
+.thumb.xs { width: 32px; height: 32px; border-radius: 8px; flex: none; font-size: 12px; }
+.paid { opacity: 0.7; }
