@@ -144,7 +144,7 @@ function supaApi(sb) {
         if (photo_path) await sb.storage.from(BUCKET).remove([photo_path]);
         photo_path = path;
       }
-      const row = { name: bike.name, plate: bike.plate, year: bike.year, notes: bike.notes, photo_path };
+      const row = { name: bike.name, plate: bike.plate, year: bike.year, notes: bike.notes, owner: bike.owner ?? null, photo_path };
       const q = bike.id ? sb.from("bikes").update(row).eq("id", bike.id) : sb.from("bikes").insert(row);
       return must(await q.select().single());
     },
@@ -160,10 +160,11 @@ function supaApi(sb) {
     },
     async deleteTask(id) { must(await sb.from("tasks").delete().eq("id", id)); },
     async saveLog(l) {
-      const row = { bike_id: l.bike_id, task_id: l.task_id || null, title: l.title, done_on: l.done_on, notes: l.notes };
+      const row = { bike_id: l.bike_id, task_id: l.task_id || null, title: l.title, done_on: l.done_on, notes: l.notes, items: l.items || [], paid_on: l.paid_on || null };
       must(await (l.id ? sb.from("logs").update(row).eq("id", l.id) : sb.from("logs").insert(row)));
     },
     async deleteLog(id) { must(await sb.from("logs").delete().eq("id", id)); },
+    async markPaid(ids, date) { must(await sb.from("logs").update({ paid_on: date }).in("id", ids)); },
     async photoUrls(bikes) {
       // Link firmati validi 7 giorni, riusati per 3 giorni così le foto restano nella cache del telefono
       let cache = {}; try { cache = JSON.parse(store.get(urlCacheKey)) || {}; } catch { /* vuoto */ }
@@ -219,7 +220,12 @@ function demoApi() {
       { id: uid(), bike_id: b2, name: "Controllo batteria", interval_months: 6, base_date: addDays(addMonths(t, -6), 12), notify: true },
       { id: uid(), bike_id: b2, name: "Revisione", interval_months: 24, base_date: addMonths(t, -23), notify: true },
     ];
+    const b3 = uid();
     const logs = [
+      { id: uid(), bike_id: b3, task_id: null, title: "Cambio olio e filtro", done_on: addDays(t, -9), notes: "", created_by_email: "demo",
+        items: [{ desc: "Olio 10W-40", qty: 1.2, price: 9.5 }, { desc: "Filtro olio", qty: 1, price: 8 }] },
+      { id: uid(), bike_id: b3, task_id: null, title: "Sostituzione candela", done_on: addDays(t, -3), notes: "", created_by_email: "demo",
+        items: [{ desc: "Candela NGK", qty: 1, price: 6.9 }] },
       { id: uid(), bike_id: b1, task_id: tasks[0].id, title: tasks[0].name, done_on: addMonths(t, -11), notes: "Olio 10W-40, filtro originale", created_by_email: "demo" },
       { id: uid(), bike_id: b1, task_id: null, title: "Sostituite pastiglie freno anteriori", done_on: addMonths(t, -6), notes: "", created_by_email: "demo" },
       { id: uid(), bike_id: b2, task_id: tasks[3].id, title: tasks[3].name, done_on: tasks[3].base_date, notes: "Ricaricata con mantenitore", created_by_email: "demo" },
@@ -229,6 +235,7 @@ function demoApi() {
         { id: b1, name: "Moto di esempio", plate: "AB12345", year: 2019, notes: "", photo_path: null,
           specs: { oil: "10W-40 sintetico", oil_qty: "3,2 L con filtro", oil_filter: "HF138", brake_fluid: "DOT 4", tyre_front: "120/70 ZR17", tyre_rear: "180/55 ZR17", press_front: "2,2 bar", press_rear: "2,5 bar" } },
         { id: b2, name: "Scooter di esempio", plate: "", year: 2015, notes: "", photo_path: null },
+        { id: b3, name: "Moto dell'amico", plate: "", year: 2012, notes: "", owner: "Marco", photo_path: null },
       ], tasks, logs, photos: {},
     };
   };
@@ -268,6 +275,7 @@ function demoApi() {
     },
     async saveLog(l) { const s = read(); upsert(s.logs, { created_by_email: "demo", ...l, id: l.id || uid() }); write(s); },
     async deleteLog(id) { const s = read(); s.logs = s.logs.filter((l) => l.id !== id); write(s); },
+    async markPaid(ids, date) { const s = read(); s.logs.forEach((l) => { if (ids.includes(l.id)) l.paid_on = date; }); write(s); },
     async photoUrls(bikes) { const s = read(); const o = {}; for (const b of bikes) if (s.photos[b.id]) o[b.id] = s.photos[b.id]; return o; },
     async savePush() { throw new Error("In modalità prova le notifiche non sono disponibili: serve il server (vedi GUIDA)."); },
     async deletePush() {},
@@ -378,12 +386,14 @@ function renderShell() {
 function route() {
   const main = $("#main"); if (!main) return;
   const [view, id] = (location.hash.replace(/^#\/?/, "") || "scadenze").split("/");
-  document.querySelectorAll(".tabbar a").forEach((a) => a.classList.toggle("active", a.dataset.tab === (view || "scadenze")));
+  const tab = view === "conti" ? "impostazioni" : view || "scadenze";
+  document.querySelectorAll(".tabbar a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
   let html;
   if (view === "moto") html = id ? viewBike(id) : viewBikes();
   else if (view === "diario") html = viewDiary();
   else if (view === "impostazioni") html = viewSettings();
   else if (view === "miscela") html = viewMix();
+  else if (view === "conti") html = id ? viewBill(decodeURIComponent(id)) : viewBills();
   else html = viewDue();
   main.innerHTML = html;
   if (view === "impostazioni") refreshPushStatus();
@@ -416,19 +426,43 @@ function taskRow(t, showBike = true) {
     </div>`;
 }
 
-function logRow(l, showBike = true) {
+function logRow(l) {
   const b = bikeById(l.bike_id);
-  const who = l.created_by_email && l.created_by_email !== "demo" ? ` · ${esc(l.created_by_email.split("@")[0])}` : "";
+  const who = l.created_by_email && l.created_by_email !== "demo" ? `registrato da ${esc(l.created_by_email.split("@")[0])}` : "";
   return `
     <div class="row" data-action="edit-log" data-id="${l.id}">
-      <div class="date-box"><b>${parseD(l.done_on).d}</b><span>${new Date(parseD(l.done_on).y, parseD(l.done_on).m - 1, 1).toLocaleDateString("it-IT", { month: "short" })}</span></div>
       <div class="row-main">
         <div class="row-title">${esc(l.title)}</div>
-        <div class="row-sub">${showBike ? esc(b?.name) : fmtDate(l.done_on)}${who}</div>
+        ${who ? `<div class="row-sub">${who}</div>` : ""}
         ${l.notes ? `<div class="row-note">${esc(l.notes)}</div>` : ""}
+        ${logTotal(l) ? `<div class="row-due"><span class="money">${eur(logTotal(l))}</span>${ownerOf(b) ? (l.paid_on ? '<span class="pill ok">rimborsato</span>' : '<span class="pill soon">da rimborsare</span>') : ""}</div>` : ""}
       </div>
     </div>`;
 }
+
+// Raggruppa i lavori per giorno (e per moto, se byBike), mantenendo l'ordine ricevuto
+function dayGroups(logs, byBike) {
+  const m = new Map();
+  for (const l of logs) {
+    const k = byBike ? `${l.done_on}|${l.bike_id}` : l.done_on;
+    if (!m.has(k)) m.set(k, { date: l.done_on, bike_id: l.bike_id, logs: [] });
+    m.get(k).logs.push(l);
+  }
+  return [...m.values()];
+}
+function fmtDay(s) {
+  const { y, m, d } = parseD(s);
+  const t = new Date(y, m - 1, d).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const nJobs = (n) => `${n} ${n === 1 ? "lavoro" : "lavori"}`;
+function dayHead(g, showBike, extra = "") {
+  const b = bikeById(g.bike_id), tot = g.logs.reduce((a, l) => a + logTotal(l), 0);
+  return `<div class="day-head">${showBike ? thumb(b, "xs") : ""}<div class="row-main">
+    <div class="day-date">${fmtDay(g.date)}</div>
+    <div class="row-sub">${showBike ? `${esc(b?.name)} · ` : ""}${nJobs(g.logs.length)}${tot ? ` · ${eur(tot)}` : ""}${extra}</div></div></div>`;
+}
+const dayCard = (g, showBike) => `<div class="list day">${dayHead(g, showBike)}${g.logs.map(logRow).join("")}</div>`;
 
 const empty = (text, action, label) => `<div class="empty"><p>${text}</p>${action ? `<button class="btn primary" data-action="${action}">${label}</button>` : ""}</div>`;
 
@@ -457,7 +491,7 @@ function viewBikes() {
       const ts = state.tasks.filter((t) => t.bike_id === b.id);
       const late = ts.filter((t) => t.status === "late").length, soon = ts.filter((t) => t.status === "soon").length;
       const badge = late ? `<span class="pill late">${late} scadut${late === 1 ? "o" : "i"}</span>` : soon ? `<span class="pill soon">${soon} in scadenza</span>` : `<span class="pill ok">in regola</span>`;
-      return `<a class="bike-card" href="#/moto/${b.id}">${thumb(b, "cover")}<div class="bike-card-info"><b>${esc(b.name)}</b>${badge}</div></a>`;
+      return `<a class="bike-card" href="#/moto/${b.id}">${thumb(b, "cover")}<div class="bike-card-info"><b>${esc(b.name)}</b>${ownerOf(b) ? `<small class="muted">di ${esc(ownerOf(b))}</small>` : ""}${badge}</div></a>`;
     }).join("")}</div>`;
 }
 
@@ -466,18 +500,20 @@ function viewBike(id) {
   if (!b) return `<a class="back" href="#/moto">‹ Moto</a>${empty("Moto non trovata.")}`;
   const ts = state.tasks.filter((t) => t.bike_id === id).sort((x, y) => x.diff - y.diff);
   const ls = state.logs.filter((l) => l.bike_id === id);
-  const meta = [b.plate, b.year].filter(Boolean).map(esc).join(" · ");
+  const meta = [ownerOf(b) && `di ${ownerOf(b)}`, b.plate, b.year].filter(Boolean).map(esc).join(" · ");
+  const owed = ownerOf(b) ? ownerLogs(ownerOf(b)).reduce((a, l) => a + logTotal(l), 0) : 0;
   return `
     <a class="back" href="#/moto">‹ Moto</a>
     <div class="hero">${thumb(b, "hero-img")}</div>
     <div class="title-row"><div><h1 class="title">${esc(b.name)}</h1>${meta ? `<p class="muted">${meta}</p>` : ""}</div>
       <button class="btn small" data-action="edit-bike" data-id="${b.id}">Modifica moto</button></div>
     ${b.notes ? `<p class="notes">${esc(b.notes)}</p>` : ""}
+    ${owed ? `<a class="owed" href="#/conti/${encodeURIComponent(ownerOf(b))}"><span>${esc(ownerOf(b))} ti deve <b>${eur(owed)}</b></span><span>Apri il conto ›</span></a>` : ""}
     ${specsSection(b)}
     <div class="title-row"><h2 class="section">Interventi programmati</h2><button class="btn small" data-action="add-task" data-id="${b.id}">+ Nuovo</button></div>
     <div class="list">${ts.map((t) => taskRow(t, false)).join("") || '<p class="muted pad">Nessuno.</p>'}</div>
     <div class="title-row"><h2 class="section">Diario lavori</h2><button class="btn small" data-action="add-log" data-id="${b.id}">+ Registra</button></div>
-    <div class="list">${ls.map((l) => logRow(l, false)).join("") || '<p class="muted pad">Nessun lavoro registrato.</p>'}</div>`;
+    ${ls.length ? dayGroups(ls, false).map((g) => dayCard(g, false)).join("") : '<div class="list"><p class="muted pad">Nessun lavoro registrato.</p></div>'}`;
 }
 
 function specsSection(b) {
@@ -489,6 +525,144 @@ function specsSection(b) {
     <div class="spec-group">${esc(g)}</div>
     ${fields.map(([k, label]) => `<div class="spec" data-action="copy" data-value="${esc(sp[k])}"><span>${esc(label)}</span><b>${esc(sp[k])}</b></div>`).join("")}`).join("")}
   </div><p class="hint">Tocca un valore per copiarlo.</p>`;
+}
+
+// ---------------- costi e conti degli amici ----------------
+const eur = (n) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+const itemTotal = (it) => (Number(it.qty) || 0) * (Number(it.price) || 0);
+const logTotal = (l) => (l.items || []).reduce((a, it) => a + itemTotal(it), 0);
+const ownerOf = (b) => String(b?.owner || "").trim();
+const ownerKey = (name) => String(name || "").trim().toLowerCase();
+function ownersList() {
+  const m = new Map();
+  for (const b of state.bikes) { const o = ownerOf(b); if (o && !m.has(ownerKey(o))) m.set(ownerKey(o), o); }
+  return [...m.values()].sort((a, b) => a.localeCompare(b));
+}
+// Lavori sulle moto di un amico (anche senza pezzi): non ancora saldati, se unpaid
+function ownerLogs(name, unpaid = true) {
+  const ids = new Set(state.bikes.filter((b) => ownerKey(ownerOf(b)) === ownerKey(name)).map((b) => b.id));
+  return state.logs.filter((l) => ids.has(l.bike_id) && (unpaid ? !l.paid_on : !!l.paid_on));
+}
+const ownersDatalist = () => `<datalist id="owners-list">${ownersList().map((o) => `<option value="${esc(o)}">`).join("")}</datalist>`;
+const dmy = (s) => { const { y, m, d } = parseD(s); return `${pad(d)}/${pad(m)}/${y}`; };
+
+function billText(name, logs) {
+  const lines = [`Lavori fatti alle tue moto`];
+  const byBike = new Map();
+  for (const l of [...logs].sort((a, b) => (a.done_on < b.done_on ? -1 : 1))) {
+    if (!byBike.has(l.bike_id)) byBike.set(l.bike_id, []);
+    byBike.get(l.bike_id).push(l);
+  }
+  for (const [bid, ls] of byBike) {
+    lines.push("", `*${bikeById(bid)?.name ?? "Moto"}*`);
+    for (const g of dayGroups(ls, false)) {
+      lines.push("", `_${fmtDay(g.date)}_`);
+      for (const l of g.logs) {
+        lines.push(`– ${l.title}${(l.items || []).length ? "" : " (nessun pezzo)"}`);
+        for (const it of l.items || []) {
+          const q = Number(it.qty) || 1;
+          lines.push(q === 1 ? `    • ${it.desc}: ${eur(itemTotal(it))}` : `    • ${it.desc} (${fmtNum(q, 3)} × ${eur(Number(it.price))}): ${eur(itemTotal(it))}`);
+        }
+      }
+      if (g.logs.length > 1) lines.push(`Totale del giorno: ${eur(g.logs.reduce((a, l) => a + logTotal(l), 0))}`);
+    }
+  }
+  const tot = logs.reduce((a, l) => a + logTotal(l), 0);
+  lines.push("", `*Totale: ${eur(tot)}*`);
+  return lines.join("\n");
+}
+
+function viewBills() {
+  const rows = ownersList().map((o) => {
+    const ls = ownerLogs(o), tot = ls.reduce((a, l) => a + logTotal(l), 0);
+    return `<a class="row" href="#/conti/${encodeURIComponent(o)}">
+      <div class="thumb sm ph" style="--h:${hue(o)}">${esc(initials(o))}</div>
+      <div class="row-main"><div class="row-title">${esc(o)}</div>
+        <div class="row-sub">${ls.length ? `${nJobs(ls.length)} nel prossimo conto` : "tutto saldato"}</div></div>
+      <span class="pill ${tot ? "soon" : "ok"}">${tot ? eur(tot) : "in pari"}</span></a>`;
+  }).join("");
+  return `
+    <a class="back" href="#/impostazioni">‹ Altro</a>
+    <h1 class="title">Conti amici</h1>
+    ${rows ? `<div class="list">${rows}</div>` : empty("Nessuna moto di amici. Apri una moto, tocca \"Modifica moto\" e compila il campo Proprietario.")}
+    <p class="hint">Qui compaiono i lavori registrati sulle moto che hanno un proprietario, con i pezzi usati.</p>`;
+}
+
+function viewBill(name) {
+  const ls = ownerLogs(name), paid = ownerLogs(name, false).slice(0, 10);
+  const tot = ls.reduce((a, l) => a + logTotal(l), 0);
+  const detail = (l) => `
+    <div class="row" data-action="edit-log" data-id="${l.id}"><div class="row-main">
+      <div class="row-title">${esc(l.title)}</div>
+      <ul class="bill-items">${(l.items || []).map((it) => `<li><span>${esc(it.desc)}${Number(it.qty) !== 1 ? ` <small>${fmtNum(Number(it.qty), 3)} × ${eur(Number(it.price))}</small>` : ""}</span><b>${eur(itemTotal(it))}</b></li>`).join("")}</ul>
+    </div>${logTotal(l) ? `<span class="money">${eur(logTotal(l))}</span>` : '<span class="muted">nessun pezzo</span>'}</div>`;
+  const days = (list) => dayGroups(list, true).map((g) =>
+    `<div class="list day">${dayHead(g, true, g.logs[0].paid_on ? ` · rimborsato il ${fmtDate(g.logs[0].paid_on)}` : "")}${g.logs.map(detail).join("")}</div>`).join("");
+  return `
+    <a class="back" href="#/conti">‹ Conti amici</a>
+    <h1 class="title">${esc(name)}</h1>
+    <div class="mix-card"><div class="mix-big">${eur(tot)}</div><p class="mix-sub">${ls.length ? `da rimborsare · ${nJobs(ls.length)} nel conto` : "Nessun lavoro da mandare"}</p>
+      ${ls.length ? `<div class="btns center-btns">
+        <button class="btn primary" data-action="share-bill" data-id="${esc(name)}">Invia il conto</button>
+        <button class="btn" data-action="paid-bill" data-id="${esc(name)}">Segna rimborsato</button></div>` : ""}
+    </div>
+    ${ls.length ? `<h2 class="section">Da rimborsare</h2>${days(ls)}` : ""}
+    ${paid.length ? `<h2 class="section">Rimborsati di recente</h2><div class="paid">${days(paid)}</div>` : ""}
+    <p class="hint">Tocca un lavoro per modificarne i pezzi o rimetterlo tra quelli da rimborsare.</p>`;
+}
+
+async function shareBill(name) {
+  const text = billText(name, ownerLogs(name));
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(text); toast("Conto copiato: incollalo in WhatsApp"); }
+  catch { openSheet("Conto", `<p class="hint">Seleziona e copia il testo:</p><textarea rows="14" readonly>${esc(text)}</textarea>`, async (fd, close) => close(), { submitLabel: "Fatto" }); }
+}
+
+// ---------------- pezzi e consumabili nei moduli ----------------
+function itemRowHtml(it = {}) {
+  const q = it.qty != null ? fmtNum(Number(it.qty), 3) : "1";
+  const pr = it.price != null ? Number(it.price).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+  return `<div class="item">
+    <input name="it_desc" maxlength="80" placeholder="Es. Filtro olio" value="${esc(it.desc)}" aria-label="Descrizione">
+    <div class="item-nums">
+      <label>Quantità<input name="it_qty" inputmode="decimal" value="${esc(q)}"></label>
+      <label>Prezzo cad. €<input name="it_price" inputmode="decimal" placeholder="0,00" value="${esc(pr)}"></label>
+      <button type="button" class="item-del" data-del-item aria-label="Rimuovi pezzo">×</button>
+    </div></div>`;
+}
+function itemsEditorHtml(items, paidBox) {
+  return `<fieldset class="items-fs"><legend>Pezzi e consumabili</legend>
+    <div class="items">${(items || []).map(itemRowHtml).join("")}</div>
+    <button type="button" class="btn small" data-add-item>+ Aggiungi pezzo</button>
+    <p class="hint">Per i consumabili a litro metti i litri usati e il prezzo al litro (es. 1,2 × 9,50).</p>
+    <p class="items-total"></p>${paidBox || ""}</fieldset>`;
+}
+function bindItems(wrap) {
+  const box = $(".items", wrap), out = $(".items-total", wrap);
+  const upd = () => {
+    let t = 0;
+    box.querySelectorAll(".item").forEach((r) => { t += (num($('[name="it_qty"]', r).value) || 0) * (num($('[name="it_price"]', r).value) || 0); });
+    out.textContent = t ? `Totale pezzi: ${eur(t)}` : "";
+  };
+  wrap.addEventListener("click", (e) => {
+    if (e.target.closest("[data-add-item]")) { box.insertAdjacentHTML("beforeend", itemRowHtml()); $("input", box.lastElementChild).focus(); upd(); }
+    else if (e.target.closest("[data-del-item]")) { e.target.closest(".item").remove(); upd(); }
+  });
+  wrap.addEventListener("input", (e) => { if (e.target.name?.startsWith("it_")) upd(); });
+  upd();
+}
+function readItems(fd) {
+  const d = fd.getAll("it_desc"), q = fd.getAll("it_qty"), p = fd.getAll("it_price");
+  return d.map((desc, i) => ({ desc: String(desc).trim(), qty: num(q[i]), price: num(p[i]) }))
+    .filter((it) => it.desc || it.price > 0)
+    .map((it) => {
+      if (!it.desc) throw new Error("Manca la descrizione di un pezzo");
+      if (!(it.price >= 0)) throw new Error(`Manca il prezzo di "${it.desc}"`);
+      return { desc: it.desc, qty: it.qty > 0 ? it.qty : 1, price: Math.round(it.price * 100) / 100 };
+    });
 }
 
 // ---------------- calcolo miscela ----------------
@@ -558,12 +732,11 @@ function updateMix(full) {
 function viewDiary() {
   const ls = state.logs.filter((l) => !state.diaryBike || l.bike_id === state.diaryBike);
   let html = "", month = "";
-  for (const l of ls) {
-    const m = l.done_on.slice(0, 7);
-    if (m !== month) { if (month) html += "</div>"; month = m; html += `<h2 class="section">${fmtMonth(l.done_on)}</h2><div class="list">`; }
-    html += logRow(l, !state.diaryBike);
+  for (const g of dayGroups(ls, true)) {
+    const m = g.date.slice(0, 7);
+    if (m !== month) { month = m; html += `<h2 class="section">${fmtMonth(g.date)}</h2>`; }
+    html += dayCard(g, !state.diaryBike);
   }
-  if (month) html += "</div>";
   return `
     <div class="title-row"><h1 class="title">Diario</h1><button class="btn small" data-action="add-log">+ Registra</button></div>
     <select id="diary-filter" class="filter">
@@ -591,6 +764,9 @@ function viewSettings() {
       <li>Scegli <b>Aggiungi alla schermata Home</b></li>
       <li>Apri l'app dall'icona: solo così le notifiche funzionano</li>
     </ol></div></div></div>`}
+    <h2 class="section">Lavori per gli amici</h2>
+    <div class="list"><a class="row" href="#/conti"><div class="row-main"><div class="row-title">Conti amici</div>
+      <div class="row-sub">${(() => { const t = ownersList().reduce((a, o) => a + ownerLogs(o).reduce((x, l) => x + logTotal(l), 0), 0); return t ? `Da rimborsare: ${eur(t)}` : "Pezzi e consumabili usati sulle moto degli amici"; })()}</div></div><span class="muted">›</span></a></div>
     <h2 class="section">Account</h2>
     <div class="list"><div class="row static"><div class="row-main"><div class="row-title">${esc(state.email)}</div></div>
       ${DEMO ? '<button class="btn small" data-action="reset-demo">Azzera prova</button>' : '<button class="btn small" data-action="logout">Esci</button>'}
@@ -641,6 +817,13 @@ async function onAction(e) {
       case "add-bike": return openBikeForm();
       case "edit-bike": return openBikeForm(bikeById(id));
       case "edit-specs": return openSpecsForm(bikeById(id));
+      case "share-bill": return shareBill(id);
+      case "paid-bill": {
+        const ls = ownerLogs(id); if (!ls.length) return;
+        const tot = ls.reduce((a, l) => a + logTotal(l), 0);
+        if (!await ask(`${id} ti ha rimborsato ${eur(tot)}? ${ls.length === 1 ? "Il lavoro passa" : `I ${ls.length} lavori passano`} tra quelli saldati.`, "Rimborsato")) return;
+        await api.markPaid(ls.map((l) => l.id), todayStr()); await reload(); toast("Segnato come rimborsato"); return;
+      }
       case "mix-pct": mixSet("pct", el.dataset.value.replace(".", ",")); return updateMix(true);
       case "mix-l": mixSet("l", el.dataset.value.replace(".", ",")); return updateMix(true);
       case "copy":
@@ -740,13 +923,14 @@ function openBikeForm(bike) {
       <label>Targa<input name="plate" maxlength="12" autocapitalize="characters" value="${esc(bike.plate)}"></label>
       <label>Anno<input name="year" type="number" inputmode="numeric" min="1900" max="2100" value="${esc(bike.year)}"></label>
     </div>
+    <label>Proprietario<input name="owner" list="owners-list" maxlength="40" placeholder="Lascia vuoto se la moto è tua" value="${esc(bike.owner)}"></label>${ownersDatalist()}
     <label>Note<textarea name="notes" rows="2" placeholder="Telaio, misure gomme, olio consigliato…">${esc(bike.notes)}</textarea></label>
     ${presets}
     ${isNew ? "" : '<button type="button" class="btn danger" data-del>Elimina moto</button>'}`,
   async (fd, close) => {
     const saved = await api.saveBike({
       id: bike.id, name: fd.get("name").trim(), plate: str(fd.get("plate"))?.toUpperCase() ?? null,
-      year: fd.get("year") ? Number(fd.get("year")) : null, notes: str(fd.get("notes")), photo_path: bike.photo_path,
+      year: fd.get("year") ? Number(fd.get("year")) : null, notes: str(fd.get("notes")), owner: str(fd.get("owner")), photo_path: bike.photo_path,
     }, photoBlob);
     if (isNew) {
       const chosen = fd.getAll("preset").map((i) => PRESETS[i]);
@@ -818,17 +1002,19 @@ function openTaskForm(task, bikeId) {
 function openDoneForm(task) {
   if (!task) return;
   const b = bikeById(task.bike_id);
-  openSheet("Fatto", `
+  const s = openSheet("Fatto", `
     <p class="info"><b>${esc(task.name)}</b><br>${esc(b?.name)}</p>
     <label>Data<input name="done_on" type="date" required value="${todayStr()}" max="${todayStr()}"></label>
-    <label>Note (facoltative)<textarea name="notes" rows="3" placeholder="Ricambi, costo, officina…"></textarea></label>`,
+    <label>Note (facoltative)<textarea name="notes" rows="3" placeholder="Officina, dettagli…"></textarea></label>
+    ${itemsEditorHtml([])}`,
   async (fd, close) => {
     const done_on = fd.get("done_on");
-    await api.saveLog({ bike_id: task.bike_id, task_id: task.id, title: task.name, done_on, notes: str(fd.get("notes")) });
+    await api.saveLog({ bike_id: task.bike_id, task_id: task.id, title: task.name, done_on, notes: str(fd.get("notes")), items: readItems(fd) });
     close(); await reload();
     const next = addMonths([task.base_date, done_on].sort().pop(), task.interval_months);
     toast(`Registrato. Prossima scadenza: ${fmtDate(next)}`);
   }, { submitLabel: "Registra" });
+  bindItems(s.wrap);
 }
 
 function openLogForm(log, bikeId) {
@@ -841,14 +1027,18 @@ function openLogForm(log, bikeId) {
     <label>Cosa hai fatto<input name="title" list="preset-names" required maxlength="120" placeholder="Es. Cambio pastiglie anteriori" value="${esc(log.title)}"></label>${presetList()}
     <label>Data<input name="done_on" type="date" required value="${esc(log.done_on)}"></label>
     <label>Aggiorna la scadenza di<select name="task_id">${taskOpts(log.bike_id, log.task_id)}</select></label>
-    <label>Note<textarea name="notes" rows="3" placeholder="Ricambi, costo, officina…">${esc(log.notes)}</textarea></label>
+    <label>Note<textarea name="notes" rows="3" placeholder="Officina, dettagli…">${esc(log.notes)}</textarea></label>
+    ${itemsEditorHtml(log.items, `<label class="check-row paid-box" ${ownerOf(bikeById(log.bike_id)) ? "" : "hidden"}><input type="checkbox" name="paid" ${log.paid_on ? "checked" : ""}><span>Già rimborsato</span></label>`)}
     ${isNew ? "" : '<button type="button" class="btn danger" data-del>Elimina</button>'}`,
   async (fd, close) => {
-    await api.saveLog({ id: log.id, bike_id: fd.get("bike_id"), task_id: fd.get("task_id") || null, title: fd.get("title").trim(), done_on: fd.get("done_on"), notes: str(fd.get("notes")) });
+    const friend = !!ownerOf(bikeById(fd.get("bike_id")));
+    const paid_on = friend && fd.get("paid") === "on" ? (log.paid_on || todayStr()) : null;
+    await api.saveLog({ id: log.id, bike_id: fd.get("bike_id"), task_id: fd.get("task_id") || null, title: fd.get("title").trim(), done_on: fd.get("done_on"), notes: str(fd.get("notes")), items: readItems(fd), paid_on });
     close(); await reload(); toast("Salvato");
   });
   const bikeSel = $('[name="bike_id"]', s.wrap), taskSel = $('[name="task_id"]', s.wrap), titleIn = $('[name="title"]', s.wrap);
-  bikeSel.addEventListener("change", () => { taskSel.innerHTML = taskOpts(bikeSel.value, null); });
+  bikeSel.addEventListener("change", () => { taskSel.innerHTML = taskOpts(bikeSel.value, null); $(".paid-box", s.wrap).hidden = !ownerOf(bikeById(bikeSel.value)); });
+  bindItems(s.wrap);
   // Se il titolo coincide con un intervento programmato, collegalo in automatico
   titleIn.addEventListener("change", () => {
     const t = state.tasks.find((x) => x.bike_id === bikeSel.value && x.name.toLowerCase() === titleIn.value.trim().toLowerCase());
