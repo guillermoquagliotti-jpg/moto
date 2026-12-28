@@ -393,7 +393,7 @@ function card(c,cls=''){
 
 /* ---------- Collegamento fra telefoni ----------
    Ogni telefono tiene aggiornato un piccolo biglietto pubblico; quello di chi crea il tavolo contiene la partita. */
-const BROKERS={P:'wss://mqtt.eclipseprojects.io:443/mqtt',E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt',M:'wss://test.mosquitto.org:8081/mqtt'};
+const BROKERS={E:'wss://broker.emqx.io:8084/mqtt',P:'wss://mqtt.eclipseprojects.io:443/mqtt',H:'wss://broker.hivemq.com:8884/mqtt',M:'wss://test.mosquitto.org:8081/mqtt'};
 const LIBS=['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'];
 let net=null, ticket={}, room=null;
 const roomReady=inClaude?window.claude.use('room').then(r=>room=r).catch(()=>null):null;
