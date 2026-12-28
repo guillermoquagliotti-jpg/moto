@@ -376,6 +376,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
 const store={get(k){try{return JSON.parse(localStorage.getItem('cic-'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('cic-'+k):localStorage.setItem('cic-'+k,JSON.stringify(v))}catch{}}};
 const inClaude=!!window.claude?.use;
 let pid=store.get('pid');if(!pid){pid='p'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(36)).join('').slice(0,10);store.set('pid',pid)}
+// due schede sullo stesso telefono sono due giocatori diversi
+try{navigator.locks.request('cic-'+pid,{ifAvailable:true},l=>l?new Promise(()=>{}):void(pid='p'+Math.random().toString(36).slice(2,12))).catch(()=>{})}catch{}
 let me={nm:store.get('nm')||''}, screen='home', code='', host=false, solo=false;
 let Q=null, S=null, K={}, online={}, sel=null, sent=0, err='', busy='', tm=0, lastV=-1, sheetFor='', hostOff=false, wake=null;
 
@@ -391,7 +393,7 @@ function card(c,cls=''){
 
 /* ---------- Collegamento fra telefoni ----------
    Ogni telefono tiene aggiornato un piccolo biglietto pubblico; quello di chi crea il tavolo contiene la partita. */
-const BROKERS={E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt',M:'wss://test.mosquitto.org:8081/mqtt'};
+const BROKERS={P:'wss://mqtt.eclipseprojects.io:443/mqtt',E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt',M:'wss://test.mosquitto.org:8081/mqtt'};
 const LIBS=['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'];
 let net=null, ticket={}, room=null;
 const roomReady=inClaude?window.claude.use('room').then(r=>room=r).catch(()=>null):null;
