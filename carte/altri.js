@@ -204,3 +204,127 @@ EX.nave={
  bot({S},s){const sh=S.z.sh[s],fr_=i=>int(i,0,99)&&!sh[i],near=(i,d)=>Math.abs((i+d)%10-i%10)<2,hit=Object.keys(sh).map(Number).filter(i=>sh[i]===2);
   if(hit.length){const line=hit.length>1?(Math.abs(hit[0]-hit[1])>=10?[10,-10]:[1,-1]):[1,-1,10,-10],o=hit.flatMap(i=>line.filter(d=>fr_(i+d)&&near(i,d)).map(d=>i+d));if(o.length)return{t:'fire',i:o[rnd(o.length)]}}
   const bad=i=>[-11,-10,-9,-1,1,9,10,11].some(d=>sh[i+d]===3&&near(i,d));let o=[...Array(100).keys()].filter(i=>!sh[i]&&!(S.lv&&bad(i)));const p=o.filter(i=>((i/10|0)+i%10)%2===0);if(S.lv&&p.length)o=p;if(!o.length)o=[...Array(100).keys()].filter(i=>!sh[i]);return{t:'fire',i:o[rnd(o.length)]}}};
+
+Object.assign(GAMES,{
+ burraco:{nm:'Burraco',sub:'In 2 o a coppie',n:[2,4],goal:[505,1005,2005],gl:'punti',rules:['Due mazzi francesi con 4 jolly. 11 carte a testa, più due pozzetti da 11, uno per squadra.','A ogni turno peschi una carta oppure prendi tutti gli scarti. Poi cali, attacchi alle combinazioni della tua squadra e scarti.','Combinazioni: almeno 3 carte uguali, oppure scale di almeno 3 carte dello stesso seme. Jolly e 2 (le pinelle) sono matte: una sola per combinazione. Il 2 vale anche da 2 vero nella scala del suo seme.','Quando finisci le carte prendi il pozzetto: se le hai calate tutte continui subito, se hai scartato l’ultima lo usi dal turno dopo.','Per chiudere servono: pozzetto preso, almeno un burraco (7 o più carte) e uno scarto finale che non sia una matta.','Punti: burraco pulito, senza matta, 200; sporco 100; chiusura 100; pozzetto non preso −100. Jolly 30, 2 vale 20, Asso 15, da Re a 8 valgono 10, da 7 a 3 valgono 5. Le carte rimaste in mano si tolgono.','Se nel mazzo restano due carte, la mano finisce.']},
+ poker:{nm:'Poker',sub:'Texas Hold’em con fiches finte',n:[2,3,4,5,6],goal:[1,2,3],gl:'partite vinte',rules:['Due carte coperte a testa e cinque scoperte in comune: conta la migliore mano di cinque carte.','Si parte con 1000 fiches finte. I bui salgono ogni 6 mani. Niente soldi veri.','A turno: passi le carte, vedi (o fai parola se non c’è da pagare) o rilanci. Si punta prima delle comuni, dopo le prime tre, dopo la quarta e dopo la quinta.','Ordine: scala reale, poker, full, colore, scala, tris, doppia coppia, coppia, carta alta. È l’ordine del Texas: il full batte il colore? Sì, il full vale di più.','Chi resta senza fiches è fuori. Vince l’ultimo che resta.']},
+ scacchi:{cat:'tavolo',nm:'Scacchi',sub:'Regole complete, anche contro il computer',n:[2],goal:[1,3,5],gl:'partite vinte',rules:['Tocca un pezzo e poi la casella: vedi solo le mosse valide.','Ci sono arrocco (muovi il Re di due caselle), presa al varco e promozione, con la scelta del pezzo.','Vince chi dà scacco matto.','È patta per stallo, per tre ripetizioni della stessa posizione, dopo 50 mosse a testa senza prese né pedoni mossi, o se non ci sono pezzi per dare matto.','Il bianco cambia a ogni partita.']}
+});
+GAMES.poker.rules[3]='Dalla più alta: scala reale, poker, full, colore, scala, tris, doppia coppia, coppia, carta alta.';
+
+/* ---------- Burraco ---------- */
+const bw=c=>jol(c)||fr(c)===2, bpts=c=>jol(c)?30:fr(c)===2?20:fr(c)===1?15:fr(c)>7?10:5;
+function bmeld(cs){ // valida, ordina e dice se c'è una matta (w)
+ if(!Array.isArray(cs)||cs.length<3||cs.length>14||new Set(cs).size!==cs.length||!cs.every(c=>int(c,0,107)))return null;
+ const J=cs.filter(jol);if(J.length>1)return null;let best=null;
+ for(const w of[...(J.length?[]:[null]),...cs.filter(bw).filter(c=>!J.length||jol(c))]){
+  const N=cs.filter(c=>c!==w);if(N.some(jol))continue;
+  if(N.length>1&&N.every(c=>fr(c)===fr(N[0]))&&fr(N[0])!==2){const m={k:'t',c:w==null?N:[...N,w],w};if(!best||w==null)best=m;if(w==null)return best;continue}
+  if(!N.every(c=>fu(c)===fu(N[0])))continue;
+  for(const hi of[0,1]){const v=c=>hi&&fr(c)===1?14:fr(c),a=[...N].sort((x,y)=>v(x)-v(y));let gap=0,at=-1,bad=false;for(let i=1;i<a.length;i++){const d=v(a[i])-v(a[i-1]);if(d<1||d>2)bad=true;if(d===2){gap++;at=i}}
+   if(bad||gap>(w==null?0:1))continue;if(w!=null){if(gap)a.splice(at,0,w);else if(v(a[a.length-1])<14&&a.length<13)a.push(w);else if(v(a[0])>1)a.unshift(w);else continue}
+   const m={k:'s',c:a,w};if(w==null)return m;if(!best)best=m}}
+ return best}
+const isB=m=>m.length>6;
+EX.burraco={
+ deal({S,H}){H.deck=shuffle([...Array(108).keys()]);for(let i=0;i<S.n*11;i++)S.hands[i%S.n].push(H.deck.pop());H.pz=[H.deck.splice(0,11),H.deck.splice(0,11)];const up=H.deck.pop();S.z={up:[up],dk:H.deck.length,m:[[],[]],pz:[1,1],dr:0,no:-1}},
+ /* si può restare con queste carte dopo aver calato? */
+ left(S,t,h,ms){if(h.length>1||S.z.pz[t]&&h.length!==1)return true;if(S.z.pz[t])return true;return h.length===1&&ms.some(isB)&&!bw(h[0])},
+ pot(Q,s,fly){const{S,H}=Q,t=s%2;if(S.hands[s].length||!S.z.pz[t])return;S.z.pz[t]=0;S.hands[s]=H.pz[t];S.msg=nameOf(S,s)+' prende il pozzetto'+(fly?' al volo':'')+'!'},
+ act(Q,s,a){const{S,H}=Q,z=S.z,h=S.hands[s],t=s%2,M=z.m[t];
+  if(!z.dr){if(a.t==='draw'){h.push(H.deck.pop());z.dk=H.deck.length;z.no=-1;S.msg=nameOf(S,s)+' pesca'}else if(a.t==='up'&&z.up.length){z.no=z.up.length===1?z.up[0]:-1;h.push(...z.up);S.msg=nameOf(S,s)+' prende gli scarti ('+z.up.length+')';z.up=[]}else return false;z.dr=1;return true}
+  const x=a.x,has=Array.isArray(x)&&x.length&&new Set(x).size===x.length&&x.every(c=>h.includes(c));
+  if(a.t==='meld'||a.t==='att'){if(!has)return false;const old=a.t==='att'?M[a.i]:[];if(!old)return false;const m=bmeld([...old,...x]);if(!m)return false;const rest=h.filter(c=>!x.includes(c)),ms=a.t==='att'?M.map((q,i)=>i===a.i?m.c:q):[...M,m.c];if(!this.left(S,t,rest,ms))return false;
+   z.m[t]=ms;S.hands[s]=rest;S.msg=nameOf(S,s)+(isB(m.c)&&!isB(old)?' fa burraco'+(m.w==null?' pulito!':'!'):a.t==='att'?' attacca':' cala');this.pot(Q,s,1);return true}
+  if(a.t!=='disc'||!h.includes(a.c)||a.c===z.no&&h.length>1)return false;
+  if(h.length===1&&!z.pz[t]&&(!M.some(isB)||bw(a.c)))return false;
+  h.splice(h.indexOf(a.c),1);z.up.push(a.c);z.dr=0;z.no=-1;S.msg='';
+  if(!h.length&&z.pz[t])this.pot(Q,s,0);else if(!h.length){z.cl=s;S.msg=nameOf(S,s)+' chiude!';S.turn=-1;S.w=2600;return true}
+  if(H.deck.length<=2){S.msg='Mazzo finito: mano chiusa.';S.turn=-1;S.w=2600;return true}S.turn=(s+1)%S.n;return true},
+ adv(Q){const S=Q.S,z=S.z,rows=[],d=[0,1].map(t=>{const ms=z.m[t].map(bmeld),b=sum(ms.map(m=>isB(m.c)?m.w==null?200:100:0)),c=sum(z.m[t].flat().map(bpts)),h=sum(S.hands.flatMap((x,i)=>i%2===t?x:[]).map(bpts)),x=(z.cl!=null&&z.cl%2===t?100:0)-(z.pz[t]?100:0);rows.push([b,c,-h,x]);return b+c-h+x});done(Q,['Burrachi','Calate','In mano','Bonus'],rows,d,z.cl!=null?nameOf(S,z.cl)+' ha chiuso.':'Mazzo finito.')},
+ find(h){const o=[],N=h.filter(c=>!bw(c));for(let r=1;r<14;r++){const g=N.filter(c=>fr(c)===r);if(g.length>2)o.push(g)}
+  for(let u=0;u<4;u++){const by=v=>h.find(c=>!jol(c)&&fu(c)===u&&fr(c)===(v===14?1:v));let a=[];for(let v=1;v<16;v++){const c=v<15?by(v):null;if(c!=null&&!a.includes(c))a.push(c);else{if(a.length>2)o.push(a);a=c!=null?[c]:[]}}}return o.sort((a,b)=>b.length-a.length)},
+ bot(Q,s){const{S}=Q,z=S.z,h=S.hands[s],t=s%2,M=z.m[t],fit=(cs,i)=>bmeld([...M[i],...cs]);
+  if(!z.dr){const u=z.up,p=[...h,...u],gain=u.some(c=>!bw(c)&&M.some((_,i)=>fit([c],i)))||u.some(bw)||this.find(p).length>this.find(h).length||u.length>4&&rnd(3)===0;return{t:u.length&&gain&&(u.length<14||h.length<14)?'up':'draw'}}
+  const ok=(x,ms)=>this.left(S,t,h.filter(c=>!x.includes(c)),ms);
+  for(let i=0;i<M.length;i++)for(const c of h)if(!bw(c)){const m=fit([c],i);if(m&&(m.w!=null||bmeld(M[i]).w==null)&&ok([c],M.map((q,j)=>j===i?m.c:q)))return{t:'att',i,x:[c]}}
+  for(const x of this.find(h)){const m=bmeld(x);if(m&&ok(x,[...M,m.c]))return{t:'meld',x}}
+  const W=h.filter(bw);if(W.length){const w=W[0];for(let i=0;i<M.length;i++)if((M[i].length===6||!z.pz[t]&&!M.some(isB)&&M[i].length>4||h.length<4)&&bmeld(M[i]).w==null){const m=fit([w],i);if(m&&ok([w],M.map((q,j)=>j===i?m.c:q)))return{t:'att',i,x:[w]}}
+   if(h.length<9||W.length>2)for(const a of h)for(const b of h)if(a<b&&!bw(a)&&!bw(b)&&(fr(a)===fr(b)||fu(a)===fu(b))){const m=bmeld([a,b,w]);if(m&&ok(m.c,[...M,m.c]))return{t:'meld',x:m.c}}}
+  const use=c=>h.reduce((v,x)=>x===c||bw(x)?v:v+(fr(x)===fr(c)?2:fu(x)===fu(c)&&Math.abs(fr(x)-fr(c))<3?1.500:0),0)+(z.m[1-t].some(m=>bmeld([...m,c]))?2:0);
+  const D=h.filter(c=>!(c===z.no&&h.length>1)&&!(h.length===1&&!z.pz[t]&&(!M.some(isB)||bw(c))));return{t:'disc',c:maxBy(D,c=>(bw(c)?-60:0)-use(c)+bpts(c)*.06)}}};
+
+/* ---------- Poker ---------- */
+const PN=['Carta alta','Coppia','Doppia coppia','Tris','Scala','Colore','Full','Poker','Scala colore','Scala reale'];
+const pv=c=>fr(c)===1?14:fr(c);
+function p7(cs){ // valore della mano migliore: [categoria, spareggi...]
+ const by={},su=[[],[],[],[]];cs.forEach(c=>{(by[pv(c)]??=[]).push(c);su[fu(c)].push(pv(c))});
+ const run=v=>{const x=new Set(v);if(x.has(14))x.add(1);for(let h=14;h>4;h--)if([0,1,2,3,4].every(i=>x.has(h-i)))return h;return 0},fl=su.find(x=>x.length>4);
+ if(fl){const r=run(fl);if(r)return[r===14?9:8,r]}
+ const g=Object.entries(by).map(([v,x])=>[x.length,+v]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]),vs=g.map(x=>x[1]),k=(ex,n)=>Object.keys(by).map(Number).filter(v=>!ex.includes(v)).sort((a,b)=>b-a).slice(0,n);
+ if(g[0][0]===4)return[7,vs[0],...k([vs[0]],1)];if(g[0][0]===3&&g[1]&&g[1][0]>1)return[6,vs[0],Math.max(...g.slice(1).filter(x=>x[0]>1).map(x=>x[1]))];
+ if(fl)return[5,...fl.sort((a,b)=>b-a).slice(0,5)];const r=run(cs.map(pv));if(r)return[4,r];if(g[0][0]===3)return[3,vs[0],...k([vs[0]],2)];
+ if(g[0][0]===2&&g[1]&&g[1][0]===2)return[2,vs[0],vs[1],...k([vs[0],vs[1]],1)];if(g[0][0]===2)return[1,vs[0],...k([vs[0]],3)];return[0,...k([],5)]}
+const pcmp=(a,b)=>{for(let i=0;i<6;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
+const BL=[10,20,30,50,100,200,400,800,1600];
+EX.poker={
+ deal(Q){const S=Q.S;S.z={ch:Array(S.n).fill(1000),dl:S.d,hn:0};this.hand(Q)},
+ nx(S,s,f){for(let i=1;i<=S.n;i++){const p=(s+i)%S.n;if(f(p))return p}return-1},
+ hand(Q){const{S,H}=Q,z=S.z,n=S.n;H.deck=shuffle([...Array(52).keys()]);const inn=z.ch.map(c=>c>0),al=inn.filter(Boolean).length;z.hn++;const sb=BL[Math.min(BL.length-1,(z.hn-1)/6|0)];
+  Object.assign(z,{bet:Array(n).fill(0),tot:Array(n).fill(0),fold:inn.map(x=>!x),act:Array(n).fill(0),bd:[],bb:sb*2,cur:sb*2,mr:sb*2,nx:'',win:null,hn:z.hn,la:Array(n).fill('')});S.rev=0;S.msg='';S.hands=inn.map(x=>x?[H.deck.pop(),H.deck.pop()]:[]);
+  z.dl=this.nx(S,z.dl,p=>inn[p]);const a=al===2?z.dl:this.nx(S,z.dl,p=>inn[p]),b=this.nx(S,a,p=>inn[p]);this.pay(z,a,sb);this.pay(z,b,sb*2);z.la[a]='piccolo buio';z.la[b]='grande buio';this.go(Q,b)},
+ pay(z,s,k){k=Math.min(k,z.ch[s]);z.ch[s]-=k;z.bet[s]+=k;z.tot[s]+=k;return k},
+ live:z=>z.fold.map((f,i)=>f?-1:i).filter(i=>i>=0),
+ go({S},s){const z=S.z,L=this.live(z);if(L.length===1){z.nx='win';S.turn=-1;S.w=1500;return}
+  const can=L.filter(p=>z.ch[p]>0),p=this.nx(S,s,p=>!z.fold[p]&&z.ch[p]>0&&(z.bet[p]<z.cur||!z.act[p]&&can.length>1));if(p>=0){S.turn=p;return}
+  S.turn=-1;z.nx=z.bd.length===5?'show':'street';S.w=z.bd.length===5?900:can.length<2?1500:900},
+ act(Q,s,a){const S=Q.S,z=S.z,need=z.cur-z.bet[s];
+  if(a.t==='fold'){z.fold[s]=true;S.hands[s]=[];z.la[s]='lascia';S.msg=nameOf(S,s)+' lascia'}
+  else if(a.t==='call'){const k=this.pay(z,s,need);z.la[s]=!need?'parola':z.ch[s]?'vede':'all-in';S.msg=nameOf(S,s)+(!need?' fa parola':z.ch[s]?' vede '+k:' vede e va all-in')}
+  else if(a.t==='raise'){const mx=z.bet[s]+z.ch[s];if(!int(a.a,1,mx)||a.a<=z.cur||a.a<z.cur+z.mr&&a.a!==mx||!this.live(z).some(p=>p!==s&&z.ch[p]>0))return false;z.mr=Math.max(z.mr,a.a-z.cur);const was=z.cur;z.cur=a.a;this.pay(z,s,a.a-z.bet[s]);z.act=z.act.map(()=>0);z.la[s]=z.ch[s]?(was?'rilancia':'punta'):'all-in';S.msg=nameOf(S,s)+(z.ch[s]?(was?' rilancia a ':' punta ')+a.a:' va all-in: '+a.a)}
+  else return false;z.act[s]=1;this.go(Q,s);return true},
+ pots(z){const p=[];const lv=[...new Set(z.tot.filter((t,i)=>t&&!z.fold[i]))].sort((a,b)=>a-b);let pr=0;for(const l of lv){p.push({k:sum(z.tot.map(t=>Math.max(0,Math.min(t,l)-pr))),w:z.tot.map((t,i)=>!z.fold[i]&&t>=l?i:-1).filter(i=>i>=0)});pr=l}const ex=sum(z.tot.map(t=>Math.max(0,t-pr)));if(ex&&p.length)p[p.length-1].k+=ex;return p},
+ adv(Q){const{S,H}=Q,z=S.z,nx=z.nx;z.nx='';
+  if(nx==='street'){H.deck.pop();z.bd.push(...(z.bd.length?[H.deck.pop()]:[H.deck.pop(),H.deck.pop(),H.deck.pop()]));Object.assign(z,{bet:z.bet.map(()=>0),act:z.act.map(()=>0),cur:0,mr:z.bb,la:z.la.map((x,i)=>z.fold[i]||x==='all-in'?x:'')});S.msg=['','','','Scoperte le prime tre','Quarta carta','Quinta carta'][z.bd.length];return this.go(Q,z.dl)}
+  if(nx==='win'||nx==='show'){const g=Array(S.n).fill(0),v=S.hands.map((h,i)=>nx==='show'&&!z.fold[i]?p7([...h,...z.bd]):null);
+   for(const p of this.pots(z)){let w=p.w;if(nx==='show'){const b=w.reduce((a,i)=>!a||pcmp(v[i],a)>0?v[i]:a,null);w=w.filter(i=>!pcmp(v[i],b))}const k=Math.floor(p.k/w.length);w.forEach((i,j)=>g[i]+=k+(j<p.k%w.length?1:0))}
+   g.forEach((k,i)=>z.ch[i]+=k);z.win=g;z.bet=z.bet.map(()=>0);z.tot=z.tot.map(()=>0);if(nx==='show'){S.rev=1;z.la=v.map((x,i)=>x?PN[x[0]]:z.la[i])}
+   const W=g.map((k,i)=>k?i:-1).filter(i=>i>=0);S.msg=W.map(i=>nameOf(S,i)+' vince '+g[i]+(v[i]?' con '+PN[v[i][0]].toLowerCase():'')).join(', ');z.nx='next';S.w=nx==='show'?6500:2600;return}
+  const al=z.ch.map((c,i)=>c?i:-1).filter(i=>i>=0);if(al.length===1)return done(Q,['Fiches'],z.ch.map(c=>[c]),z.ch.map(c=>c?1:0),nameOf(S,al[0])+' prende tutte le fiches.');this.hand(Q)},
+ eq(S,s,N){const z=S.z,h=S.hands[s],R0=[...Array(52).keys()].filter(c=>!h.includes(c)&&!z.bd.includes(c)),op=Math.min(3,this.live(z).length-1);let w=0;for(let i=0;i<N;i++){const r=shuffle([...R0]),bd=[...z.bd];while(bd.length<5)bd.push(r.pop());const me=p7([...h,...bd]);let best=1;for(let o=0;o<op&&best;o++){const d=pcmp(me,p7([r.pop(),r.pop(),...bd]));if(d<0)best=0;else if(!d)best=.5}w+=best}return w/N},
+ bot({S},s){const z=S.z,need=Math.min(z.ch[s],z.cur-z.bet[s]),pot=sum(z.tot),op=Math.min(3,this.live(z).length-1),e=this.eq(S,s,S.lv?70:25)+(S.lv?0:(rnd(20)-8)/100),fair=1/(op+1),odds=need/(pot+need||1),mx=z.bet[s]+z.ch[s],can=this.live(z).some(p=>p!==s&&z.ch[p]>0)&&mx>z.cur;
+  const bluff=rnd(100)<(S.lv?6:3);if(can&&(e>fair+.22||e>fair+.12&&rnd(2)||bluff&&!need)){let to=z.cur+Math.max(z.mr,Math.round((pot+need)*(e>.75?.8:.5)/10)*10);if(to>=mx*.7&&e>.6)to=mx;to=Math.min(mx,to);if(to<z.cur+z.mr)to=mx;if(to<mx||e>.6)return{t:'raise',a:to}}
+  if(!need)return{t:'call'};return{t:e>odds+.03&&(need<z.ch[s]*.5||e>fair+.1)?'call':'fold'}}};
+
+/* ---------- Scacchi: bianco positivo, nero negativo; 1 pedone 2 cavallo 3 alfiere 4 torre 5 donna 6 re; casella 0 = a8 ---------- */
+const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],BI=[[1,1],[1,-1],[-1,1],[-1,-1]],RO=[[1,0],[-1,0],[0,1],[0,-1]],QU=[...BI,...RO];
+const c0=()=>({b:[-4,-2,-3,-5,-6,-3,-2,-4,...Array(8).fill(-1),...Array(32).fill(0),...Array(8).fill(1),4,2,3,5,6,3,2,4],w:1,c:15,e:-1,h:0});
+function catt(b,i,by){ // la casella i è attaccata dal colore by?
+ const r=i>>3,c=i&7,at=(y,x)=>y>=0&&y<8&&x>=0&&x<8?b[y*8+x]:0;if(at(r+by,c-1)===by||at(r+by,c+1)===by)return true;for(const[y,x]of KN)if(at(r+y,c+x)===2*by)return true;for(const[y,x]of QU)if(at(r+y,c+x)===6*by)return true;
+ for(const[D,p]of[[BI,3],[RO,4]])for(const[y,x]of D){let a=r+y,d=c+x;while(a>=0&&a<8&&d>=0&&d<8){const v=b[a*8+d];if(v){if(v===p*by||v===5*by)return true;break}a+=y;d+=x}}return false}
+function cmk(P,m){const b=[...P.b],[f,t,q]=m,v=b[f],a=Math.abs(v);let{c}=P;const cap=b[t];b[t]=q?q*P.w:v;b[f]=0;let e=-1;
+ if(a===1){if(t===P.e)b[t+8*P.w]=0;if(Math.abs(t-f)===16)e=(f+t)/2}
+ if(a===6&&Math.abs(t-f)===2){if(t>f){b[t-1]=b[t+1];b[t+1]=0}else{b[t+1]=b[t-2];b[t-2]=0}}
+ for(const[i,k]of[[60,3],[4,12],[63,1],[56,2],[7,4],[0,8]])if(f===i||t===i)c&=~k;return{b,w:-P.w,c,e,h:a===1||cap?0:P.h+1}}
+function cgen(P,capOnly){const{b,w}=P,o=[];for(let i=0;i<64;i++){const v=b[i]*w;if(v<=0)continue;const r=i>>3,c=i&7;
+  if(v===1){const add=t=>{if(t>>3===0||t>>3===7)for(const q of capOnly?[5]:[5,4,3,2])o.push([i,t,q]);else o.push([i,t])};const t=i-8*w;if(!capOnly||t>>3===0||t>>3===7)if(t>=0&&t<64&&!b[t]){add(t);if(!capOnly&&r===(w>0?6:1)&&!b[t-8*w])o.push([i,t-8*w])}for(const d of[-1,1])if(c+d>=0&&c+d<8){const u=t+d;if(b[u]*w<0||u===P.e)add(u)}continue}
+  const D=v===2?KN:v===3?BI:v===4?RO:QU;for(const[y,x]of D){let a=r+y,d=c+x;while(a>=0&&a<8&&d>=0&&d<8){const u=a*8+d;if(b[u]*w>0)break;if(!capOnly||b[u])o.push([i,u]);if(b[u]||v===2||v===6)break;a+=y;d+=x}}
+  if(v===6&&!capOnly){const k=w>0?60:4,K=w>0?1:4,L=w>0?2:8;if(i===k){if(P.c&K&&!b[k+1]&&!b[k+2]&&!catt(b,k,-w)&&!catt(b,k+1,-w))o.push([k,k+2]);if(P.c&L&&!b[k-1]&&!b[k-2]&&!b[k-3]&&!catt(b,k,-w)&&!catt(b,k-1,-w))o.push([k,k-2])}}}return o}
+const cking=(b,w)=>b.indexOf(6*w), cleg=(P,q)=>cgen(P,q).filter(m=>{const n=cmk(P,m);return!catt(n.b,cking(n.b,P.w),-P.w)}), cchk=P=>catt(P.b,cking(P.b,P.w),-P.w);
+const CV=[0,100,320,330,500,900,0];
+function cev(P){let v=0,n=0;for(let i=0;i<64;i++){const x=P.b[i];if(!x)continue;const w=x>0?1:-1,a=Math.abs(x),r=w>0?7-(i>>3):i>>3,c=i&7,ce=3.500-Math.max(Math.abs(c-3.500),Math.abs((i>>3)-3.500));if(a>1&&a<6)n++;v+=w*(CV[a]+(a===1?r*7+(c>2&&c<5?r*4:0)+(r===6?60:0):a===2?ce*11-(r===0?8:0):a===3?ce*6-(r===0?10:0):a===4?(r===6?18:0):a===5?ce*2:0))}
+ for(const w of[1,-1]){const k=cking(P.b,w),r=w>0?7-(k>>3):k>>3,c=k&7;v+=w*(n>6?(r===0?12:-r*18)+(c>5||c<3?22:0):-Math.max(Math.abs(c-3.500),Math.abs(r-3.500))*9)}return v*P.w}
+EX.scacchi={
+ key:P=>P.b.join()+P.w+P.c+P.e,
+ deal({S,H}){const P=c0();H.rp={[this.key(P)]:1};S.z={P,l:[],wh:S.turn,ck:0}},
+ act({S,H},s,a){const z=S.z,P=z.P;if(a.t==='resign'){z.win=1-s;S.msg=nameOf(S,s)+' abbandona';S.turn=-1;S.w=2000;return true}
+  if(a.t!=='mv'||!Array.isArray(a.m))return false;const m=cleg(P).find(q=>q[0]===a.m[0]&&q[1]===a.m[1]&&(q[2]||0)===(a.m[2]||0));if(!m)return false;
+  const N=cmk(P,m);z.P=N;z.l=[m[0],m[1]];const k=this.key(N);H.rp[k]=(H.rp[k]||0)+1;const mv=cleg(N).length,ck=cchk(N);z.ck=ck?1:0;S.msg=ck?'Scacco!':'';let end=null;
+  if(!mv){end=ck?s:-1;S.msg=ck?'Scacco matto! Vince '+nameOf(S,s):'Stallo: è patta'}else if(H.rp[k]>2){end=-1;S.msg='Tre volte la stessa posizione: è patta'}else if(N.h>=100){end=-1;S.msg='50 mosse senza prese: è patta'}else{const r=N.b.filter(x=>x&&Math.abs(x)!==6).map(Math.abs);if(!r.length||r.length===1&&(r[0]===2||r[0]===3)){end=-1;S.msg='Pezzi insufficienti: è patta'}}
+  if(end!=null){z.win=end;S.turn=-1;S.w=3200}else S.turn=1-s;return true},
+ adv(Q){const S=Q.S,w=S.z.win;done(Q,[],[[],[]],[0,1].map(i=>i===w?1:0),w<0?'Patta: non segna nessuno.':'')},
+ bot({S},s){const P0=S.z.P,end=Date.now()+(S.lv?450:80),ord=(P,M)=>M.map(m=>[m,(P.b[m[1]]?10*CV[Math.abs(P.b[m[1]])]-CV[Math.abs(P.b[m[0]])]:0)+(m[2]?800:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);let stop=false,cnt=0;
+  const qs=(P,al,be,d)=>{const e=cev(P);if(e>=be||d<-4)return e;al=Math.max(al,e);for(const m of ord(P,cgen(P,true))){const N=cmk(P,m);if(catt(N.b,cking(N.b,P.w),-P.w))continue;const v=-qs(N,-be,-al,d-1);if(v>=be)return v;al=Math.max(al,v)}return al};
+  const go=(P,d,al,be)=>{if((++cnt&255)===0&&Date.now()>end)stop=true;if(stop)return 0;if(d<=0)return qs(P,al,be,0);let any=false;for(const m of ord(P,cgen(P))){const N=cmk(P,m);if(catt(N.b,cking(N.b,P.w),-P.w))continue;any=true;const v=-go(N,d-1,-be,-al);if(stop)return 0;if(v>=be)return v;al=Math.max(al,v)}if(!any)return cchk(P)?-90000-d:0;return al};
+  let M=ord(P0,shuffle(cleg(P0))),best=M[0];for(let d=S.lv?1:0;d<=(S.lv?5:1);d++){let al=-1e9,b=null;for(const m of[best,...M.filter(x=>x!==best)]){const N=cmk(P0,m);let v=-go(N,d,-1e9,-al);if(stop)break;if((S.lv?0:rnd(4)===0))v-=60;if(v>al){al=v;b=m}}if(b)best=b;if(stop)break}
+  return{t:'mv',m:best}}};
