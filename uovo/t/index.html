@@ -25,7 +25,7 @@ let wl=null;const sveglio=async()=>{try{if(!wl||wl.released)wl=await navigator.w
 /* invio: la risposta viaggia finche lo schermo non passa alla vista dopo */
 const di=(o={})=>{ult=Date.now();rete&&rete.manda('h',{nm,r:ver,a:risp||undefined,k:gid&&conta?{g:gid,c:conta}:undefined,...o})};
 const rispondi=o=>{risp={...o,v:ver,n:++giro+'-'+Date.now()%1e6};di()};
-let mandaTap=0;const tocco=()=>{conta++;if(!mandaTap)mandaTap=setTimeout(()=>{mandaTap=0;di()},45)};
+let mandaTap=0;const tocco=()=>{conta++;if(!mandaTap)mandaTap=setTimeout(()=>{mandaTap=0;di()},95)};
 setInterval(()=>{const a=Date.now()-ult;if(rete&&(a>3500||(risp&&risp.v===ver&&a>700)))di();const c=$('clk');if(fine){const s=Math.max(0,Math.ceil((fine-Date.now())/1000));c.hidden=false;c.textContent=s;c.classList.toggle('hot',s<=10)}else c.hidden=true},150);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rete){rete.risveglia();sveglio();setTimeout(di,400)}});
 function entra(){const i=e('input');i.value=nm;i.maxLength=14;i.placeholder='Il tuo nome';i.autocomplete='off';const c=e('input');c.value=code;c.maxLength=6;c.placeholder='Codice sullo schermo';c.autocapitalize='characters';c.autocomplete='off';const er=e('p');
