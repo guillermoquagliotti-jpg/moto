@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Carte in compagnia</title>
-<meta name="claude:search" content="Tavolo di carte italiane multigiocatore per 4, 5 o 6 persone, ognuna dal proprio telefono. Si crea un tavolo, si passa il codice e si gioca a briscola, briscola chiamata, scopa, tressette, tressette a perdere, cucù, sette e mezzo, scala 40 e dubito; i posti vuoti li gioca il computer. Tavolo di legno con panno a scelta, avatar da comporre con cappelli, baffi e occhiali, chat con emoji, carte napoletane e francesi disegnate che si trascinano in mano. Italian card games, multiplayer party game.">
+<meta name="claude:search" content="Tavolo di carte italiane multigiocatore da 2 a 6 persone, ognuna dal proprio telefono. Si crea un tavolo, si passa il codice e si gioca a briscola, briscola chiamata, scopa, tressette, tressette a perdere, cucù, sette e mezzo, scala 40, dubito e rubamazzo; i posti vuoti li gioca il computer. Tavolo di legno con panno a scelta, avatar da comporre con cappelli, baffi e occhiali, chat con emoji, carte napoletane e francesi disegnate che si trascinano in mano. Italian card games, multiplayer party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -86,6 +86,9 @@ input::placeholder{color:#8fb5bb}
 .games .art .cd{width:42px;flex:none;margin:0 -5px}
 .games .art .cd:first-child{transform:rotate(-10deg) translateY(5px)}.games .art .cd:last-child{transform:rotate(10deg) translateY(5px)}
 .games button.on{background:var(--ink);outline:3px solid var(--gold)}
+.games .np{font-weight:800;color:var(--gold);opacity:1;margin-top:auto;padding-top:5px}.games .on .np{color:#8a5200}
+.mz{position:relative;width:34px;margin-top:3px}.mymz{position:absolute;left:16px;bottom:12px;width:44px;text-align:center;font-size:13px;font-weight:600;text-shadow:0 1px 2px #000}
+.dkc{position:absolute;right:16px;bottom:12px;width:40px;text-align:center;font-size:13px;font-weight:600;text-shadow:0 1px 2px #000}
 .games small{display:block;font-weight:400;font-size:13px;margin-top:3px;opacity:.85}
 .pl{display:flex;align-items:center;gap:10px;min-height:58px;border-bottom:1px solid #ffffff1f}
 .pl:last-child{border:0}.pl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -118,12 +121,13 @@ input::placeholder{color:#8fb5bb}
 .mid .sym{width:38px;height:38px;display:block;margin:0 auto 3px}
 .gr{position:absolute;inset:28% 84px 3%;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-content:center}
 .gr .cd{width:clamp(38px,min(11.5vw,6.4vh),64px);transform:rotate(var(--t,0deg))}
+.hot{box-shadow:0 0 0 3px var(--red),0 0 14px var(--red)}
 .gr .take{box-shadow:0 0 0 4px var(--gold),0 0 16px var(--gold)}.gr .pl1{box-shadow:0 0 0 4px var(--red),0 0 16px #000;animation:pop .3s}@keyframes pop{from{transform:scale(1.6);opacity:.2}}
 .say{padding:8px 12px;min-height:54px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;text-align:center;font-weight:600;margin:0 6px;border-radius:16px;background:#0004}
 .say.me{background:linear-gradient(#ffd566,var(--gold));color:var(--dark);box-shadow:inset 0 1px 0 #fffa,0 3px 0 var(--gold2)}
 .say.me button{background:var(--dark);color:var(--ink);padding:8px 13px}
 .say p{flex:1 1 100%}
-.ord{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--soft);padding:4px 10px 0;min-height:0}
+.ord{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--soft);padding:4px 10px 0;min-height:24px}
 .ord button{min-height:36px;background:none;box-shadow:none;padding:2px 8px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .hd{display:flex;justify-content:center;align-items:flex-end;padding:16px 8px 22px;min-height:112px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hd button{background:none;box-shadow:none;padding:0;border-radius:8px;flex:none;transition:transform .14s;min-height:0;transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 100%;touch-action:none}
@@ -179,21 +183,22 @@ const BO=[1,3,10,9,8,7,6,5,4,2], BP={1:11,3:10,10:4,9:3,8:2};      // briscola: 
 const TO=[3,2,1,10,9,8,7,6,5,4], TP={1:3,2:1,3:1,8:1,9:1,10:1};    // tressette: ordine, terzi di punto
 const PV={7:21,6:18,1:16,5:15,4:14,3:13,2:12,8:10,9:10,10:10};     // primiera
 const GAMES={
- briscola:{nm:'Briscola',sub:'A squadre, in 5 ognuno per sé',n:[4,5,6],goal:[1,3,5],gl:'partite vinte',rules:['3 carte in mano, se ne pesca una dopo ogni presa.','Punti: Asso 11, Tre 10, Re 4, Cavallo 3, Fante 2. In tutto 120.','Non c’è obbligo di rispondere al seme.','In 6 si tolgono i quattro Due. In 5 ognuno gioca per sé.','Vince la mano chi fa più punti; in parità non segna nessuno.']},
- chiamata:{nm:'Briscola chiamata',sub:'In 5, con il socio segreto',n:[5],goal:[5,10,20],gl:'punti',rules:['8 carte a testa. Si fa l’asta chiamando una carta sempre più bassa: Asso, Tre, Re… fino al Due. Dopo il Due si alza il punteggio da raggiungere.','Chi vince l’asta sceglie il seme: è la briscola, e chi ha quella carta è il socio segreto.','I due devono fare almeno 61 punti (o quelli promessi).','Se vincono: chiamante +2, socio +1, gli altri −1. Se perdono, il contrario. Chi si chiama da solo vale 4.']},
- scopa:{nm:'Scopa',sub:'Scopone in 4 e 6, singoli in 5',n:[4,5,6],goal:[11,16,21],gl:'punti',rules:['Tutte le carte distribuite subito: in 4 nove a testa e in 6 sei a testa, con 4 in tavola; in 5 otto a testa e tavola vuota.','Si prende una carta uguale, oppure più carte che sommate danno il valore. Se c’è la carta uguale bisogna prendere quella.','Fante 8, Cavallo 9, Re 10.','Un punto ciascuno per carte, ori, settebello, primiera e ogni scopa. In parità il punto non si assegna.','L’ultima carta della mano non fa scopa.']},
- tressette:{nm:'Tressette',sub:'A squadre, in 4 o 6',n:[4,6],goal:[11,21,31],gl:'punti',rules:['Si gioca tutta la mano: 10 carte in 4, 6 carte in 6 (senza i quattro Quattro).','Bisogna rispondere al seme. Non c’è briscola.','Ordine: Tre, Due, Asso, Re, Cavallo, Fante, 7, 6, 5, 4.','Asso 1 punto; Tre, Due e figure un terzo; ultima presa 1 punto.','Le accuse (napoletana, buongioco) non sono previste.']},
- perdere:{nm:'Tressette a perdere',sub:'Ognuno per sé, meno punti è meglio',n:[4,5,6],goal:[11,21,31],gl:'punti e si perde',rules:['Come il tressette, ma vince chi fa meno punti. Ognuno per sé.','In 6 si tolgono i quattro Quattro.','Chi prende tutti i punti fa cappotto: lui 0, gli altri 11.','Quando qualcuno arriva al limite, vince chi ha il punteggio più basso.']},
- cucu:{nm:'Cucù',sub:'Una carta, tre vite, si ride',n:[4,5,6],goal:[2,3,5],gl:'vite',rules:['Una carta a testa. A turno la tieni o la scambi con chi viene dopo di te.','Chi ha il Re dice «cucù» e blocca lo scambio.','Il mazziere, ultimo, può cambiare con il mazzo.','Si scoprono le carte: la più bassa perde una vita (in parità, tutti quelli che ce l’hanno). L’Asso è la più bassa.','Vince l’ultimo che resta.']},
- scala:{nm:'Scala 40',sub:'Con le carte francesi, ognuno per sé',n:[4,5,6],goal:[101,201,301],gl:'punti e si perde',rules:['Due mazzi francesi con 4 jolly, 13 carte a testa. A ogni turno: peschi, cali se vuoi, scarti.','Combinazioni: 3 o 4 carte uguali di semi diversi, oppure scale di almeno 3 carte dello stesso seme. Al massimo un jolly per combinazione.','La prima volta devi calare almeno 40 punti tutti insieme. Figure 10, Asso 11 (vale 1 in Asso-2-3), il jolly vale la carta che sostituisce.','Solo dopo aver aperto puoi prendere lo scarto, attaccare carte alle combinazioni in tavola e riprendere un jolly mettendo la carta giusta.','Chiudi scartando l’ultima carta. Gli altri pagano le carte in mano: figure 10, Asso 11, jolly 25. Chi non ha mai aperto paga 100.','Quando qualcuno arriva al limite, vince chi ha meno punti.']},
- dubito:{nm:'Dubito',sub:'Si bluffa, e si smaschera',n:[4,5,6],goal:[1,3,5],gl:'mani vinte',rules:['Tutte le carte distribuite (in 6 senza i quattro Quattro). Chi inizia mette da 1 a 4 carte coperte e dichiara un valore: vero o falso che sia.','Il giocatore dopo può aggiungere altre carte dichiarando lo stesso valore, oppure dire «Dubito».','Se chi ha giocato mentiva, prende tutto il mucchio. Se era sincero, lo prende chi ha dubitato. Chi aveva ragione ricomincia.','Chi ha in mano tutte e quattro le carte di un valore le elimina.','Vince chi resta senza carte e non viene smascherato.']},
- sette:{nm:'Sette e mezzo',sub:'Contro il banco, a rotazione',n:[4,5,6],goal:[1,2,3],gl:'giri di banco',rules:['Una carta coperta, poi chiedi carta o stai. Chi supera 7½ sballa.','Le figure valgono ½. Il Re di denari è la matta: vale quello che conviene (½ se è da solo).','Il banco gioca per ultimo e vince in parità.','Si vince o si perde 1 punto; 7½ con due carte vale 2. Il banco gira a ogni mano. Niente soldi, solo punti.']}
+ briscola:{nm:'Briscola',sub:'A squadre in 4 e in 6',n:[2,3,4,5,6],goal:[1,3,5],gl:'partite vinte',rules:['3 carte in mano, se ne pesca una dopo ogni presa.','Punti: Asso 11, Tre 10, Re 4, Cavallo 3, Fante 2. In tutto 120.','Non c’è obbligo di rispondere al seme.','In 4 e in 6 si gioca a squadre, negli altri casi ognuno per sé. In 3 si toglie il Due di coppe, in 6 i quattro Due.','Vince la mano chi fa più punti; in parità non segna nessuno.']},
+ chiamata:{nm:'Briscola chiamata',sub:'Con il socio segreto',n:[5],goal:[5,10,20],gl:'punti',rules:['8 carte a testa. Si fa l’asta chiamando una carta sempre più bassa: Asso, Tre, Re… fino al Due. Dopo il Due si alza il punteggio da raggiungere.','Chi vince l’asta sceglie il seme: è la briscola, e chi ha quella carta è il socio segreto.','I due devono fare almeno 61 punti (o quelli promessi).','Se vincono: chiamante +2, socio +1, gli altri −1. Se perdono, il contrario. Chi si chiama da solo vale 4.']},
+ scopa:{nm:'Scopa',sub:'In 4 e in 6 diventa scopone a squadre',n:[2,3,4,5,6],goal:[11,16,21],gl:'punti',rules:['In 2 e in 3 si danno 3 carte alla volta, con 4 in tavola, finché finisce il mazzo.','In 4, 5 e 6 si danno tutte subito: in 4 nove a testa e in 6 sei a testa, con 4 in tavola; in 5 otto a testa e tavola vuota.','Si prende una carta uguale, oppure più carte che sommate danno il valore. Se c’è la carta uguale bisogna prendere quella.','Fante 8, Cavallo 9, Re 10.','Un punto ciascuno per carte, ori, settebello, primiera e ogni scopa. In parità il punto non si assegna.','L’ultima carta della mano non fa scopa.']},
+ tressette:{nm:'Tressette',sub:'Testa a testa o a squadre',n:[2,4,6],goal:[11,21,31],gl:'punti',rules:['In 2 si parte con 10 carte e dopo ogni presa si pesca: la carta pescata la vedono entrambi.','Si gioca tutta la mano: 10 carte in 4, 6 carte in 6 (senza i quattro Quattro).','Bisogna rispondere al seme. Non c’è briscola.','Ordine: Tre, Due, Asso, Re, Cavallo, Fante, 7, 6, 5, 4.','Asso 1 punto; Tre, Due e figure un terzo; ultima presa 1 punto.','Le accuse (napoletana, buongioco) non sono previste.']},
+ perdere:{nm:'Tressette a perdere',sub:'Meno punti fai, meglio è',n:[3,4,5,6],goal:[11,21,31],gl:'punti e si perde',rules:['Come il tressette, ma vince chi fa meno punti. Ognuno per sé.','In 3 si toglie il Quattro di denari, in 6 i quattro Quattro.','Chi prende tutti i punti fa cappotto: lui 0, gli altri 11.','Quando qualcuno arriva al limite, vince chi ha il punteggio più basso.']},
+ cucu:{nm:'Cucù',sub:'Una carta, tre vite, si ride',n:[3,4,5,6],goal:[2,3,5],gl:'vite',rules:['Una carta a testa. A turno la tieni o la scambi con chi viene dopo di te.','Chi ha il Re dice «cucù» e blocca lo scambio.','Il mazziere, ultimo, può cambiare con il mazzo.','Si scoprono le carte: la più bassa perde una vita (in parità, tutti quelli che ce l’hanno). L’Asso è la più bassa.','Vince l’ultimo che resta.']},
+ scala:{nm:'Scala 40',sub:'Con le carte francesi',n:[2,3,4,5,6],goal:[101,201,301],gl:'punti e si perde',rules:['Due mazzi francesi con 4 jolly, 13 carte a testa. A ogni turno: peschi, cali se vuoi, scarti.','Combinazioni: 3 o 4 carte uguali di semi diversi, oppure scale di almeno 3 carte dello stesso seme. Al massimo un jolly per combinazione.','La prima volta devi calare almeno 40 punti tutti insieme. Figure 10, Asso 11 (vale 1 in Asso-2-3), il jolly vale la carta che sostituisce.','Solo dopo aver aperto puoi prendere lo scarto, attaccare carte alle combinazioni in tavola e riprendere un jolly mettendo la carta giusta.','Chiudi scartando l’ultima carta. Gli altri pagano le carte in mano: figure 10, Asso 11, jolly 25. Chi non ha mai aperto paga 100.','Finito il mazzo si rimescolano gli scarti. Se finisce una seconda volta, la mano si chiude e pagano tutti.','Quando qualcuno arriva al limite, vince chi ha meno punti.']},
+ dubito:{nm:'Dubito',sub:'Si bluffa, e si smaschera',n:[3,4,5,6],goal:[1,3,5],gl:'mani vinte',rules:['Tutte le carte distribuite (in 3 e in 6 senza i quattro Quattro). Chi inizia mette da 1 a 4 carte coperte e dichiara un valore: vero o falso che sia.','Il giocatore dopo può aggiungere altre carte dichiarando lo stesso valore, oppure dire «Dubito».','Se chi ha giocato mentiva, prende tutto il mucchio. Se era sincero, lo prende chi ha dubitato. Chi aveva ragione ricomincia.','Chi ha in mano tutte e quattro le carte di un valore le elimina.','Vince chi resta senza carte e non viene smascherato.']},
+ ruba:{nm:'Rubamazzo',sub:'Veloce e dispettoso',n:[2,3,4],goal:[1,3,5],gl:'mani vinte',rules:['3 carte alla volta e 4 in tavola, finché finisce il mazzo.','Con una carta prendi dalla tavola una carta dello stesso valore, e la metti nel tuo mazzetto. L’ultima carta giocata resta in cima, visibile.','Se hai una carta uguale a quella in cima al mazzetto di un altro, glielo rubi tutto.','Se puoi prendere, devi farlo. Se hai più possibilità, scegli tu.','A fine mano le carte rimaste vanno a chi ha preso per ultimo. Vince la mano chi ha più carte.']},
+ sette:{nm:'Sette e mezzo',sub:'Contro il banco, a rotazione',n:[2,3,4,5,6],goal:[1,2,3],gl:'giri di banco',rules:['Una carta coperta, poi chiedi carta o stai. Chi supera 7½ sballa.','Le figure valgono ½. Il Re di denari è la matta: vale quello che conviene (½ se è da solo).','Il banco gioca per ultimo e vince in parità.','Si vince o si perde 1 punto; 7½ con due carte vale 2. Il banco gira a ogni mano. Niente soldi, solo punti.']}
 };
 function rnd(n){return crypto.getRandomValues(new Uint32Array(1))[0]%n}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-function deck(no){return shuffle([...Array(40).keys()].filter(c=>R(c)!==no))}
+function deck(no,one){return shuffle([...Array(40).keys()].filter(c=>R(c)!==no&&c!==one))}
 const isTrick=g=>g==='briscola'||g==='chiamata'||g==='tressette'||g==='perdere';
-const teamsFor=(g,n,tm)=>(g==='briscola'||g==='scopa'||g==='tressette')&&n!==5?(n===6&&tm===3?3:2):n;
+const teamsFor=(g,n,tm)=>(g==='briscola'||g==='scopa'||g==='tressette')&&n>3&&n!==5?(n===6&&tm===3?3:2):n;
 const tpt=c=>TP[R(c)]||0, bpt=c=>BP[R(c)]||0;
 
 /* --- Scala 40: carta 0..103 = due mazzi francesi, 104..107 jolly --- */
@@ -228,7 +233,7 @@ function groups(h){ // tutte le combinazioni possibili in una mano
 function bestSet(h,keep=1){let best={p:0,m:[]},n=0;const G=groups(h).sort((a,b)=>b.p-a.p);
  const go=(i,used,m,p)=>{if(p>best.p)best={p,m};if(++n>5000)return;for(let j=i;j<G.length;j++)if(G[j].c.length+used.length<=h.length-keep&&!G[j].c.some(c=>used.includes(c)))go(j+1,[...used,...G[j].c],[...m,G[j].c],p+G[j].p)};
  go(0,[],[],0);return best}
-function drawF(Q){const H=Q.H,S=Q.S;if(!H.deck.length){H.deck=shuffle(H.disc.splice(0,H.disc.length-1))}const c=H.deck.pop();S.dk=H.deck.length;return c}
+function drawF(Q){const H=Q.H,S=Q.S;if(!H.deck.length){H.rs=(H.rs||0)+1;H.deck=shuffle(H.disc.splice(0,H.disc.length-1))}const c=H.deck.pop();S.dk=H.deck.length;return c}
 /* --- Dubito --- */
 function quads(S,s){const h=S.hands[s];for(let k=1;k<11;k++)if(h.filter(c=>R(c)===k).length===4){S.hands[s]=S.hands[s].filter(c=>R(c)!==k);S.gone.push(k);S.msg+=(S.msg?' ':'')+nameOf(S,s)+' elimina quattro '+RANK[k]+'.'}}
 
@@ -236,18 +241,19 @@ function startMatch(Q){const S=Q.S;S.T=teamsFor(S.g,S.n,S.tm);S.sc=Array(S.T).fi
 function nextAlive(S,s){do s=(s+1)%S.n;while(S.g==='cucu'&&S.sc[s]<=0);return s}
 function newRound(Q){
  const S=Q.S,n=S.n;S.d=nextAlive(S,S.d);S.r++;
- Object.assign(S,{ph:'play',res:null,wn:null,w:0,tr:[],win:-1,msg:'',hands:Array.from({length:n},()=>[]),tk:Array(n).fill(0),turn:nextAlive(S,S.d),show:null,tb:null,sw:null,cn:null,tc:null,ts:null,dk:0,bid:null,call:null,par:-1,rev:0,stay:null,me:null,op:null,dr:0,up:null,dec:null,pn:0,gone:null,rv:null});
+ Object.assign(S,{ph:'play',res:null,wn:null,w:0,tr:[],win:-1,msg:'',hands:Array.from({length:n},()=>[]),tk:Array(n).fill(0),turn:nextAlive(S,S.d),show:null,tb:null,sw:null,cn:null,tc:null,ts:null,dk:0,bid:null,call:null,par:-1,rev:0,stay:null,me:null,op:null,dr:0,up:null,top:null,dec:null,pn:0,gone:null,rv:null});
  Q.H={deck:[],cap:Array.from({length:n},()=>[]),last:-1};
  const H=Q.H,deal=k=>{for(let i=0;i<n;i++)for(let j=0;j<k;j++)S.hands[i].push(H.deck.pop())};
- if(S.g==='briscola'){H.deck=deck(n===6?2:0);deal(3);S.tc=H.deck[0];S.ts=U(S.tc);S.dk=H.deck.length}
+ if(S.g==='briscola'){H.deck=deck(n===6?2:0,n===3?11:-1);deal(3);S.tc=H.deck[0];S.ts=U(S.tc);S.dk=H.deck.length}
  else if(S.g==='chiamata'){H.deck=deck();deal(8);S.ph='bid';S.bid={b:-1,s:-1,out:[]}}
- else if(S.g==='tressette'||S.g==='perdere'){H.deck=deck(n===6?4:0);deal(H.deck.length/n)}
+ else if(S.g==='tressette'||S.g==='perdere'){H.deck=deck(n===6?4:0,n===3?3:-1);deal(n===2?10:H.deck.length/n);S.dk=H.deck.length}
+ else if(S.g==='ruba'){do{H.deck=deck();S.tb=H.deck.splice(0,4)}while(new Set(S.tb.map(R)).size<4);deal(3);S.dk=H.deck.length;S.top=Array(n).fill(null);S.cn=Array(n).fill(0)}
  else if(S.g==='scopa'){
   do{H.deck=deck();S.tb=n===5?[]:H.deck.splice(0,4)}while(S.tb.filter(c=>R(c)===10).length>2);
-  deal(H.deck.length/n);S.sw=Array(S.T).fill(0);S.cn=Array(S.T).fill(0)}
+  deal(n<4?3:H.deck.length/n);S.dk=H.deck.length;S.sw=Array(S.T).fill(0);S.cn=Array(S.T).fill(0)}
  else if(S.g==='cucu'){H.deck=deck();for(let i=0;i<n;i++)if(S.sc[i]>0)S.hands[i].push(H.deck.pop())}
  else if(S.g==='scala'){H.deck=shuffle([...Array(108).keys()]);deal(13);S.up=H.deck.pop();H.disc=[S.up];S.dk=H.deck.length;S.me=[];S.op=Array(n).fill(0)}
- else if(S.g==='dubito'){H.deck=deck(n===6?4:0);deal(H.deck.length/n);H.pile=[];S.gone=n===6?[4]:[];for(let i=0;i<n;i++)quads(S,i);if(S.hands.some(x=>!x.length)){S.r--;S.d=(S.d+n-1)%n;return newRound(Q)}}
+ else if(S.g==='dubito'){H.deck=deck(n%3?0:4);deal(H.deck.length/n);H.pile=[];S.gone=n%3?[]:[4];for(let i=0;i<n;i++)quads(S,i);if(S.hands.some(x=>!x.length)){S.r--;S.d=(S.d+n-1)%n;return newRound(Q)}}
  else if(S.g==='sette'){H.deck=deck();deal(1);S.stay=Array(n).fill(0)}
 }
 const beats=(S,a,b)=>{ // a batte b? (b è la carta che sta vincendo)
@@ -259,6 +265,9 @@ function legal(S,s){const h=S.hands[s];if((S.g==='tressette'||S.g==='perdere')&&
 function takes(c,tb){
  const eq=tb.filter(x=>R(x)===R(c));if(eq.length)return eq.map(x=>[x]);
  const out=[],go=(i,sum,a)=>{if(sum===R(c)){out.push(a);return}for(let j=i;j<tb.length;j++)if(sum+R(tb[j])<=R(c))go(j+1,sum+R(tb[j]),[...a,tb[j]])};go(0,0,[]);return out}
+/* Rubamazzo: possibilità di presa per la carta c (k identifica la scelta) */
+function steals(S,s,c){return[...S.top.map((t,m)=>m!==s&&t!=null&&R(t)===R(c)?{k:'m'+m,m}:null).filter(Boolean),...S.tb.filter(t=>R(t)===R(c)).map(t=>({k:'t'+t,t}))]}
+function redeal(Q){const S=Q.S,H=Q.H;for(let i=1;i<=S.n;i++)for(let j=0;j<3;j++)S.hands[(S.d+i)%S.n].push(H.deck.pop());S.dk=H.deck.length}
 function val7(h){let v=0,m=false;for(const c of h)if(c===9)m=true;else v+=R(c)>7?.5:R(c);
  if(m){if(h.length===1)return .5;let b=.5;for(let x=1;x<=7;x++)if(v+x<=7.5)b=x;v+=b}return v}
 const nameOf=(S,s)=>S.seats[s].nm;
@@ -289,6 +298,9 @@ function act(Q,s,a){
   if(a.t!=='play'||!h.includes(a.c))return false;const o=takes(a.c,S.tb);let t=[];
   if(o.length){const key=x=>[...x].sort((p,q)=>p-q).join();t=o.find(x=>key(x)===key(Array.isArray(a.x)?a.x:[]));if(!t)return false}
   h.splice(h.indexOf(a.c),1);S.show={s,c:a.c,t};S.turn=-1;S.w=t.length?2000:900;S.msg=nameOf(S,s)+(t.length?' prende':' posa');return true}
+ if(S.g==='ruba'){
+  if(a.t!=='play'||!h.includes(a.c))return false;const o=steals(S,s,a.c);let x=null;if(o.length){x=o.find(y=>y.k===a.x);if(!x)return false}
+  h.splice(h.indexOf(a.c),1);S.show={s,c:a.c,t:x&&x.t!=null?[x.t]:[],m:x&&x.m!=null?x.m:-1};S.turn=-1;S.w=x?2000:900;S.msg=nameOf(S,s)+(!x?' posa':x.m!=null?' ruba il mazzetto di '+nameOf(S,x.m)+'!':' prende');return true}
  if(S.g==='cucu'){
   if(a.t==='swap'){
    if(s===S.d){const c=H.deck.pop();if(R(c)===10)S.msg='Dal mazzo esce un Re: niente cambio!';else{h[0]=c;S.msg=nameOf(S,s)+' cambia con il mazzo'}}
@@ -308,7 +320,7 @@ function act(Q,s,a){
   if(a.t==='att'){const m=S.me[a.i];if(!S.op[s]||!m||!h.includes(a.c)||h.length<2)return false;const o=attach(m,a.c);if(!o)return false;
    S.me[a.i]=o.c;rm([a.c]);if(o.j!=null)S.hands[s].push(o.j);S.msg=nameOf(S,s)+(o.j!=null?' riprende il jolly':' attacca');return true}
   if(a.t==='disc'){if(!h.includes(a.c))return false;rm([a.c]);H.disc.push(a.c);S.up=a.c;S.dr=0;S.msg='';
-   if(!S.hands[s].length){S.msg=nameOf(S,s)+' chiude!';S.turn=-1;S.w=2200}else S.turn=(s+1)%n;return true}
+   if(!S.hands[s].length){S.msg=nameOf(S,s)+' chiude!';S.turn=-1;S.w=2200}else if(!H.deck.length&&H.rs){S.msg='Il mazzo è finito due volte: mano chiusa.';S.turn=-1;S.w=2200}else S.turn=(s+1)%n;return true}
   return false}
  if(S.g==='dubito'){
   const D=S.dec;
@@ -330,14 +342,20 @@ function adv(Q){
  if(S.redo){delete S.redo;return newRound(Q)}
  if(isTrick(S.g)){
   const w=S.win;H.cap[w].push(...S.tr.map(p=>p[1]));H.last=w;S.tk[w]++;S.tr=[];S.win=-1;S.turn=w;S.msg='';
-  if(S.g==='briscola'){for(let i=0;i<n;i++)if(H.deck.length)S.hands[(w+i)%n].push(H.deck.pop());S.dk=H.deck.length}
+  if(H.deck.length){const got=[];for(let i=0;i<n;i++)if(H.deck.length){const c=H.deck.pop();S.hands[(w+i)%n].push(c);got.push(nameOf(S,(w+i)%n)+': '+cname(c))}S.dk=H.deck.length;if(S.g==='tressette')S.msg='Pescate. '+got.join(', ')}
   if(!S.hands[w].length)score(Q);return}
  if(S.g==='scopa'){
-  const {s,c,t}=S.show,k=s%S.T,end=S.hands.every(x=>!x.length);S.show=null;S.msg='';
+  const {s,c,t}=S.show,k=s%S.T,emp=S.hands.every(x=>!x.length),end=emp&&!H.deck.length;S.show=null;S.msg='';
   if(t.length){S.tb=S.tb.filter(x=>!t.includes(x));H.cap[k].push(c,...t);H.last=k;if(!S.tb.length&&!end){S.sw[k]++;S.msg='Scopa di '+nameOf(S,s)+'!'}}else S.tb.push(c);
   if(end){if(H.last>=0)H.cap[H.last].push(...S.tb);S.tb=[]}
   S.cn=S.cn.map((_,i)=>H.cap[i].length);
-  if(end)score(Q);else S.turn=(s+1)%n;return}
+  if(end)return score(Q);if(emp)redeal(Q);S.turn=(s+1)%n;return}
+ if(S.g==='ruba'){
+  const{s,c,t,m}=S.show,emp=S.hands.every(x=>!x.length);S.show=null;S.msg='';
+  if(m>=0){H.cap[s].push(...H.cap[m],c);H.cap[m]=[];S.top[m]=null;S.top[s]=c;H.last=s}
+  else if(t.length){S.tb=S.tb.filter(x=>x!==t[0]);H.cap[s].push(t[0],c);S.top[s]=c;H.last=s}else S.tb.push(c);
+  const end=emp&&!H.deck.length;if(end&&H.last>=0){H.cap[H.last].push(...S.tb);S.tb=[]}
+  S.cn=H.cap.map(x=>x.length);if(end)return score(Q);if(emp)redeal(Q);S.turn=(s+1)%n;return}
  if(S.g==='dubito'&&S.rv){const V=S.rv,lose=V.ok?V.by:V.s,win=V.ok?V.s:V.by;S.hands[lose].push(...H.pile);H.pile=[];S.pn=0;S.dec=S.rv=null;S.msg=nameOf(S,lose)+' prende il mucchio.';quads(S,lose);
   const z=S.hands.findIndex(x=>!x.length);if(z>=0){H.last=z;return score(Q)}S.turn=win;return}
  score(Q)}
@@ -363,7 +381,8 @@ function score(Q){
   cols=['Carta'];rows=S.hands.map(h=>[h.length?RANK[R(h[0])]:'fuori']);
   // se la mano eliminerebbe tutti, si rigioca
   if(al.every(i=>S.sc[i]+d[i]<=0)){d.fill(0);note='Pari all’ultima vita: si rigioca.'}}
- else if(S.g==='scala'){d=S.hands.map((h,i)=>!h.length?0:S.op[i]?h.reduce((x,c)=>x+fpt(c),0):100);note=nameOf(S,d.indexOf(0))+' ha chiuso.';cols=['Carte'];rows=S.hands.map(h=>[h.length])}
+ else if(S.g==='scala'){d=S.hands.map((h,i)=>!h.length?0:S.op[i]?h.reduce((x,c)=>x+fpt(c),0):100);const z=S.hands.findIndex(h=>!h.length);note=z>=0?nameOf(S,z)+' ha chiuso.':'Mazzo finito due volte: nessuno ha chiuso, pagano tutti.';cols=['Carte'];rows=S.hands.map(h=>[h.length])}
+ else if(S.g==='ruba'){const b=best(S.cn);cols=['Carte'];rows=S.cn.map(x=>[x]);if(b>=0)d[b]=1;else note='Parità: non segna nessuno.'}
  else if(S.g==='dubito'){d[H.last]=1;note=nameOf(S,H.last)+' resta senza carte.';cols=['Carte'];rows=S.hands.map(h=>[h.length])}
  else if(S.g==='sette'){
   const b=S.d,bv=val7(S.hands[b]),bb=bv>7.5;
@@ -386,6 +405,7 @@ function bot(Q,s){
  if(S.ph==='bid'||S.ph==='suit'){
   const bs=maxBy([0,1,2,3],x=>suitStr(h,x));if(S.ph==='suit')return{t:'suit',s:bs};
   const v=suitStr(h,bs),lim=v>=12?9:v>=10?7:v>=8?5:v>=7?3:-1;let b=S.bid.b+1;while(b<9&&h.includes(bs*10+BO[b]-1))b++;return b<=lim?{t:'bid',b}:{t:'pass'}}
+ if(S.g==='ruba'){let b=null,v=-1;for(const c of h)for(const o of steals(S,s,c)){const w=o.m!=null?S.cn[o.m]+1:2;if(w>v){v=w;b={t:'play',c,x:o.k}}}return b||{t:'play',c:maxBy(h,c=>h.filter(x=>R(x)===R(c)).length+rnd(5)/10)}}
  if(S.g==='cucu')return{t:R(h[0])<=(s===S.d?5:4)?'swap':'keep'};
  if(S.g==='scala'){
   if(!S.dr){if(S.op[s]&&S.up!=null){const a=bestSet([...h,S.up]).p>bestSet(h).p||S.me.some(m=>attach(m,S.up));if(a)return{t:'up'}}return{t:'draw'}}
@@ -507,11 +527,12 @@ function heard(m){
  }else{
   const h=Object.values(m).find(d=>d.h);if(!h){return}
   hostOff=!!h.off;if(h.S&&typeof h.S==='object'){if(h.S.v!==lastV){sent=0;lastV=h.S.v}S=h.S;if(screen!=='table'){screen='table';busy=''}store.set('last',{code,t:Date.now()})}render()}}
+function fitN(){const L=GAMES[S.g].n,k=Math.max(S.man?S.n:solo?4:2,S.pl.length);S.n=S.man&&L.includes(S.n)&&S.pl.length<=S.n?S.n:L.find(x=>x>=k)||L[L.length-1]}
 function seat(id,nm,av){ // un telefono si presenta
  const l=S.pl.find(x=>x.p===id);if(l){if(l.nm!==nm||l.av!==av){l.nm=nm;l.av=av;const q=(S.seats||[]).find(x=>x.p===id);if(q){q.nm=nm;q.av=av}return true}return false}
- S.pl.push({p:id,nm,av,off:0});if(S.ph==='lobby'&&S.pl.length>S.n&&S.n<6){const o=GAMES[S.g].n.find(x=>x>S.n);if(o)S.n=o}
+ S.pl.push({p:id,nm,av,off:0});if(S.ph==='lobby')fitN();
  if(S.seats&&S.ph!=='lobby'){const q=S.seats.find(x=>!x.p);if(q){q.p=id;q.nm=nm;q.av=av;q.b=0}}return true}
-function leaveSeat(id){S.pl=S.pl.filter(x=>x.p!==id);const q=(S.seats||[]).find(x=>x.p===id);if(q){q.p='';q.b=1}commit()}
+function leaveSeat(id){S.pl=S.pl.filter(x=>x.p!==id);if(S.ph==='lobby')fitN();const q=(S.seats||[]).find(x=>x.p===id);if(q){q.p='';q.b=1}commit()}
 
 /* ---------- Chi ha creato il tavolo fa girare la partita ---------- */
 function commit(){S.v++;if(!solo)store.set('host',{code,Q,K,t:Date.now()});if(net)net.send();sent=0;render();schedule()}
@@ -531,6 +552,7 @@ function post(t){t=t.trim().slice(0,120);if(!t||Date.now()-lastPost<350)return;p
 function botSay(s,t){if(!S||!S.seats||!S.seats[s])return;put({t,s});got({s,nm:S.seats[s].nm,av:S.seats[s].av,t})}
 function feelings(){ // il computer ogni tanto reagisce
  if(isTrick(S.g)&&S.win>=0&&S.tr.reduce((x,p)=>x+(S.ts!=null?bpt(p[1]):0),0)>9&&rnd(3)===0){if(isBot(S.win))return[S.win,pick1(['👏','🔥','😂'])];const l=S.tr.find(p=>bpt(p[1])>9&&isBot(p[0]));return l?[l[0],'😭']:null}
+ if(S.show&&S.show.m>=0&&isBot(S.show.m))return[S.show.m,pick1(['😡','😭','🙈'])];
  if(S.rv&&rnd(2)){const l=S.rv.ok?S.rv.by:S.rv.s;return isBot(l)?[l,pick1(['😡','😭','🙈'])]:null}return null}
 const big=t=>/^\p{Extended_Pictographic}/u.test(t)&&t.length<9&&!/[a-z0-9]/i.test(t);
 const line=o=>`<p>${avatar(o.av,5)}<span><b>${esc(o.nm)}</b> <span${big(o.t)?' style="font-size:24px;line-height:1"':''}>${esc(o.t)}</span></span></p>`;
@@ -555,7 +577,7 @@ const chatBtn=x=>`<button class="chatb" data-a="chat" aria-label="Chat ed emoji"
 let ord=[], manual=false, sortBy=store.get('sort')||'', rk='', had=[], nu=[], drag=null, late=false, dealt='';
 function arrange(h){
  const k=[code,S.g,S.r,S.d].join('/');if(k!==rk){rk=k;ord=[];manual=false;had=[...h];nu=[]}
- const add=h.filter(c=>!had.includes(c));if(add.length||h.length!==had.length){nu=add.length<4?add:[];had=[...h]}
+ const add=h.filter(c=>!had.includes(c));if(add.length||h.length!==had.length){nu=had.length&&add.length<4?add:[];had=[...h]}
  if(manual){ord=ord.filter(c=>h.includes(c));for(const c of h)if(!ord.includes(c))ord.push(c);return[...ord]}
  const F=S.g==='scala',u=F?c=>jol(c)?9:fu(c):U,O=isTrick(S.g)?(S.g==='briscola'||S.g==='chiamata'?BO:TO):null,v=F?c=>jol(c)?99:fr(c):O?c=>O.indexOf(R(c)):R,by=sortBy||(S.g==='dubito'?'valore':S.g==='briscola'||S.g==='sette'?'':'seme');
  ord=by?[...h].sort((a,b)=>by==='seme'?u(a)-u(b)||v(a)-v(b):v(a)-v(b)||u(a)-u(b)):[...h];return[...ord]}
@@ -583,7 +605,7 @@ const BOTS=['Gino','Pina','Beppe','Rosa','Tino'];
 function begin(){
  const pl=S.pl.filter(x=>!x.off).slice(0,S.n),nm=BOTS.filter(b=>!pl.some(x=>x.nm===b));S.seats=pl.map(x=>({p:x.p,nm:x.nm,av:avn(x.av),off:0,b:0}));
  while(S.seats.length<S.n)S.seats.push({p:'',nm:nm.shift(),av:rndAv(),off:0,b:1});startMatch(Q);commit()}
-function freshTable(){return{v:1,ph:'lobby',g:'briscola',n:4,tm:2,goal:3,pl:[{p:pid,nm:me.nm,av:me.av,off:0}],seats:null}}
+function freshTable(){return{v:1,ph:'lobby',g:'briscola',n:solo?4:2,tm:2,goal:3,pl:[{p:pid,nm:me.nm,av:me.av,off:0}],seats:null}}
 async function create(alone){
  if(!takeName())return;solo=alone;host=true;log=[];seenM={};myM=[];unread=0;Q={S:freshTable(),H:{}};S=Q.S;K={};err='';
  if(alone){code='';screen='table';return render()}
@@ -614,7 +636,7 @@ function render(){
  if(screen==='home'||!S)home();else if(S.ph==='lobby')lobby();else table();
  autoSheet()}
 const swatches=()=>`<div class="sw">${CLOTH.map(([k,n])=>`<button data-a="cloth" data-v="${k}" data-cloth="${k}" aria-label="${n}" class="${document.documentElement.dataset.cloth===k?'on':''}"></button>`).join('')}</div>`;
-const ART={briscola:[0,2,19],chiamata:[30,32,39],scopa:[6,16,9],tressette:[22,21,20],perdere:[10,12,11],cucu:[null,29,null],sette:[6,17,9],scala:['s',104,11,12],dubito:[null,null,null]};
+const ART={ruba:[13,33,3],briscola:[0,2,19],chiamata:[30,32,39],scopa:[6,16,9],tressette:[22,21,20],perdere:[10,12,11],cucu:[null,29,null],sette:[6,17,9],scala:['s',104,11,12],dubito:[null,null,null]};
 const art=k=>{const a=ART[k],f=a[0]==='s';return`<span class="art" aria-hidden="true">${(f?a.slice(1):a).map(c=>f?fcard(c):card(c)).join('')}</span>`};
 function home(){
  const keep={nm:$('nm')?.value??me.nm,code:$('code')?.value??(location.hash.slice(1).match(/^[A-Za-z]{5}$/)?.[0]||'')},h=store.get('host'),l=store.get('last'),ok=x=>x&&Date.now()-x.t<864e5;
@@ -623,7 +645,7 @@ function home(){
  <path d="M-60 0h520v210H-60z" fill="var(--edge)" opacity=".35"/><path d="M160 58L-10 300h420L240 58z" fill="url(#lt)"/><path d="M200 -10v32" stroke="#1a0c05" stroke-width="4"/><path d="M150 60c4-26 22-40 50-40s46 14 50 40z" fill="#d8432c"/><path d="M200 20c28 0 46 14 50 40h-50z" fill="#a92c1b"/><ellipse cx="200" cy="60" rx="50" ry="7" fill="#fff0c2"/>
  <ellipse cx="200" cy="268" rx="236" ry="78" fill="#3b1d0c"/><ellipse cx="200" cy="258" rx="236" ry="78" fill="#8a5229"/><ellipse cx="200" cy="256" rx="218" ry="68" fill="#5a3016"/><ellipse cx="200" cy="256" rx="213" ry="65" fill="url(#cl)"/><ellipse cx="200" cy="256" rx="198" ry="57" fill="none" stroke="#f7bd3a" stroke-opacity=".5" stroke-width="2"/>
  <ellipse cx="66" cy="262" rx="32" ry="9" fill="#0004"/><ellipse cx="62" cy="256" rx="30" ry="9" fill="#fffaf0"/><ellipse cx="62" cy="254" rx="20" ry="5" fill="#d9caa6"/><path d="M44 226h36c0 18-6 28-18 28s-18-10-18-28z" fill="#fffaf0"/><path d="M62 226h18c0 18-6 28-18 28z" fill="#e3d6b8"/><path d="M79 231c12-3 13 13-3 13" fill="none" stroke="#fffaf0" stroke-width="4"/><ellipse cx="62" cy="226" rx="18" ry="5" fill="#fffaf0"/><ellipse cx="62" cy="226.500" rx="14.500" ry="3.500" fill="#4c2a14"/><path d="M56 214c-6-8 6-10 0-19M68 214c-6-8 6-10 0-19" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
- <ellipse cx="340" cy="262" rx="26" ry="7" fill="#0004"/><ellipse cx="337" cy="258" rx="18" ry="5" fill="#fff" fill-opacity=".55"/><path d="M335.500 226h3v31h-3z" fill="#fff" fill-opacity=".6"/><path d="M317 178h40c3 30-5 49-20 49s-23-19-20-49z" fill="#fff" fill-opacity=".28"/><path d="M317 194h40c0 20-7 31-20 31s-20-11-20-31z" fill="#8d1f33"/><path d="M337 194h20c0 20-7 31-20 31z" fill="#64101f"/><ellipse cx="337" cy="194" rx="20" ry="4" fill="#b83a50"/><path d="M323 182c-1 12 0 24 5 32" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>${hand}</div><h1>Carte in compagnia</h1><p class="lead">Da 4 a 6 giocatori, ognuno con il suo telefono.</p>
+ <ellipse cx="340" cy="262" rx="26" ry="7" fill="#0004"/><ellipse cx="337" cy="258" rx="18" ry="5" fill="#fff" fill-opacity=".55"/><path d="M335.500 226h3v31h-3z" fill="#fff" fill-opacity=".6"/><path d="M317 178h40c3 30-5 49-20 49s-23-19-20-49z" fill="#fff" fill-opacity=".28"/><path d="M317 194h40c0 20-7 31-20 31s-20-11-20-31z" fill="#8d1f33"/><path d="M337 194h20c0 20-7 31-20 31z" fill="#64101f"/><ellipse cx="337" cy="194" rx="20" ry="4" fill="#b83a50"/><path d="M323 182c-1 12 0 24 5 32" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>${hand}</div><h1>Carte in compagnia</h1><p class="lead">Da 2 a 6 giocatori, ognuno con il suo telefono.</p>
  <section class="box"><label for="nm"><b>Il tuo nome</b></label><input id="nm" maxlength="14" autocomplete="off" placeholder="Come ti chiamano al tavolo">
  <div class="mine">${avatar(me.av,5)}<div><b>Il tuo avatar</b><button data-a="edit">Modifica</button></div></div>
  ${err?`<p class="err" role="alert">${esc(err)}</p>`:''}${busy?`<p role="status"><b>${esc(busy)}</b></p>`:`
@@ -641,8 +663,8 @@ function lobby(){
  ${solo?'<h2 style="font-size:34px">Partita di prova</h2>':`<section class="box" style="text-align:center"><p>Codice del tavolo</p><p class="big">${esc(code)}</p><button data-a="share">${inClaude?'Copia il codice':'Invita gli altri'}</button></section>`}
  ${err?`<p class="err" role="alert">${esc(err)}</p>`:''}
  <section class="box"><h3 style="font-size:22px">${host?'A cosa giochiamo?':esc(G.nm)}</h3>
- ${host?`<div class="games">${Object.entries(GAMES).map(([k,g])=>`<button data-a="game" data-v="${k}" class="${k===S.g?'on':''}" aria-pressed="${k===S.g}">${art(k)}${g.nm}<small>${g.sub}</small></button>`).join('')}</div>
- <p><b>In quanti?</b></p><div class="row">${[4,5,6].map(n=>`<button data-a="n" data-v="${n}" class="${n===S.n?'on':''}" ${G.n.includes(n)?'':'disabled'}>${n}</button>`).join('')}</div>
+ ${host?`<div class="games">${Object.entries(GAMES).map(([k,g])=>`<button data-a="game" data-v="${k}" class="${k===S.g?'on':''}" aria-pressed="${k===S.g}">${art(k)}${g.nm}<small>${g.sub}</small><small class="np">In ${g.n.length>1?g.n.slice(0,-1).join(', ')+' o '+g.n[g.n.length-1]:g.n[0]}</small></button>`).join('')}</div>
+ <p><b>In quanti?</b></p><div class="row">${[2,3,4,5,6].map(n=>`<button data-a="n" data-v="${n}" class="${n===S.n?'on':''}" ${G.n.includes(n)?'':'disabled'}>${n}</button>`).join('')}</div>
  ${S.n===6&&t<6?`<p><b>Squadre</b></p><div class="row"><button data-a="tm" data-v="2" class="${t===2?'on':''}">Due da 3</button><button data-a="tm" data-v="3" class="${t===3?'on':''}">Tre coppie</button></div>`:''}
  <p><b>Si arriva a (${G.gl})</b></p><div class="row">${G.goal.map(n=>`<button data-a="goal" data-v="${n}" class="${n===S.goal?'on':''}">${n}</button>`).join('')}</div>`
  :`<p>In ${S.n}, ${S.goal} ${G.gl}. Sceglie ${esc(S.pl[0].nm)}.</p>`}
@@ -651,7 +673,7 @@ function lobby(){
  ${miss>0?`<p class="note">${miss===1?'Manca 1 giocatore: il posto lo tiene':'Mancano '+miss+' giocatori: i posti li tiene'} il computer. Chi arriva dopo prende il suo posto.</p>`:''}${t<S.n?'<p class="note">Stessa lettera, stessa squadra.</p>':''}
  ${host?'<button class="go" data-a="begin">Dai le carte</button>':`<p><b>Aspettiamo che ${esc(S.pl[0].nm)} dia le carte.</b></p>`}<button data-a="edit">Modifica il tuo avatar</button>${solo?'':chatBtn()}</section>
  <button class="txt" data-a="leave">${host&&!solo?'Chiudi il tavolo':'Esci'}</button></main>`}
-const POS={4:{s:[[88,34],[50,3],[12,34]],p:[[50,86],[73,70],[50,42],[27,70]]},5:{s:[[87,40],[73,3],[27,3],[13,40]],p:[[50,86],[73,76],[67,42],[33,42],[27,76]]},6:{s:[[87,41],[84,3],[50,3],[16,3],[13,41]],p:[[50,87],[73,77],[70,42],[50,41],[30,42],[27,77]]}};
+const POS={2:{s:[[50,3]],p:[[50,86],[50,42]]},3:{s:[[82,3],[18,3]],p:[[50,86],[70,46],[30,46]]},4:{s:[[88,34],[50,3],[12,34]],p:[[50,86],[73,70],[50,42],[27,70]]},5:{s:[[87,40],[73,3],[27,3],[13,40]],p:[[50,86],[73,76],[67,42],[33,42],[27,76]]},6:{s:[[87,41],[84,3],[50,3],[16,3],[13,41]],p:[[50,87],[73,77],[70,42],[50,41],[30,42],[27,77]]}};
 let shown=-1, sels=[], stage=[];
 function fcard(c,cls=''){
  if(c==null)return card(null,cls);const j=jol(c),k=j?0:fr(c),s=j?0:fu(c),col=s<2?'#c8301c':'#14262b',f=j?'jo':k>10?['f8','fq','f10'][k-11]:'';
@@ -661,7 +683,7 @@ function table2(){
  const m=mine(),n=S.n,o=m<0?0:m,sc=S.g==='scala',C=sc?fcard:card,nm=sc?fname:cname,my=m>=0&&S.turn===m&&!S.w&&!sent&&S.ph==='play',fresh=shown!==S.v;shown=S.v;
  let h=m<0?[]:arrange(S.hands[m]);const deal=dealing();if(!my||!sc||!S.dr)stage=[];stage=stage.filter(g=>g.every(c=>h.includes(c)));h=h.filter(c=>!stage.flat().includes(c));sels=sels.filter(c=>h.includes(c));
  let t='',q='';const k0=m<0?0:1,cnt=n-k0;
- for(let k=k0;k<n;k++)t+=chip((o+k)%n,[(k-k0+.5)*100/cnt,1.5],'sm');
+ for(let k=k0;k<n;k++)t+=chip((o+k)%n,[(k-k0+.5)*100/cnt,1.5],cnt>3?'sm':'');
  if(sc){const one=my&&S.dr&&S.op[m]&&sels.length===1&&S.hands[m].length>1?sels[0]:null;
   t+=`<div class="ms"><div class="pile"><button data-a="mv" data-v="draw" ${my&&!S.dr?'class="can"':'disabled style="opacity:1"'}>${fcard(null)}Pesca (${S.dk})</button><button data-a="mv" data-v="up" ${my&&!S.dr&&S.op[m]&&S.up!=null?'class="can"':'disabled style="opacity:1"'}>${S.up==null?'':fcard(S.up)}Scarto</button></div>${S.me.map((g,i)=>{const ok=one!=null&&attach(g,one);return`<button data-a="att" data-v="${i}" ${ok?'class="can"':'disabled style="opacity:1"'} aria-label="Combinazione ${i+1}">${g.map(c=>fcard(c)).join('')}</button>`}).join('')}${S.me.length?'':'<p class="note">Nessuno ha ancora aperto: servono 40 punti.</p>'}</div>`;
   if(my&&!S.dr)q=`<p>${S.op[m]?'Tocca a te: pesca o prendi lo scarto':'Tocca a te: pesca una carta'}</p>`;
@@ -673,7 +695,7 @@ function table2(){
    if(sels.length===2)q+='<p>Servono almeno 3 carte</p>';
    if(stage.length)q+=(tot>=40?'<button data-a="open">Apri</button>':'')+'<button data-a="unstage">Annulla</button>'}
  }else{const D=S.dec,V=S.rv;
-  t+=`<div class="gr" style="inset:30% 8px 3%;flex-direction:column">${V?`<div class="row" style="justify-content:center">${V.cs.map(c=>card(c,R(c)===D.r?'take':'pl1')).join('')}</div>`:S.pn?card(null):''}<p style="text-align:center">${D?`<b style="font-size:20px">${D.k} × ${RANK[D.r]}</b><br>${esc(S.seats[D.s].nm)}`:'Nuovo mucchio'}<br><span class="note">${S.pn===1?'1 carta':S.pn+' carte'} nel mucchio</span></p></div>`;
+  t+=`<div class="gr" style="inset:30% 8px 3%;column-gap:18px;flex-direction:column">${V?`<div class="row" style="justify-content:center">${V.cs.map(c=>card(c,R(c)===D.r?'take':'pl1')).join('')}</div>`:S.pn?card(null):''}<p style="text-align:center">${D?`<b style="font-size:20px">${D.k} × ${RANK[D.r]}</b><br>${esc(S.seats[D.s].nm)}`:'Nuovo mucchio'}<br><span class="note">${S.pn===1?'1 carta':S.pn+' carte'} nel mucchio</span></p></div>`;
   if(my){const N=sels.length;q=`<p>${S.msg?esc(S.msg)+' · ':''}${N?(N>4?'Al massimo 4 carte':D?'':'Che valore dichiari?'):D?'Aggiungi carte o dubiti?':'Scegli da 1 a 4 carte'}</p>`;
    if(N&&N<5)q+=D?`<button data-a="lay" data-v="${D.r}">Gioca ${N} × ${RANK[D.r]}</button>`:[1,2,3,4,5,6,7,8,9,10].filter(x=>!S.gone.includes(x)).map(x=>`<button data-a="lay" data-v="${x}">${RANK[x]}</button>`).join('');
    if(D)q+='<button data-a="mv" data-v="doubt">Dubito!</button>'}}
@@ -685,24 +707,26 @@ function table2(){
  feel(my,fresh)}
 function table(){
  if(S.g==='scala'||S.g==='dubito')return table2();
- const m=mine(),n=S.n,o=m<0?0:m,P=POS[n],G=GAMES[S.g],fresh=shown!==S.v;shown=S.v;let t='';
+ const m=mine(),n=S.n,o=m<0?0:m,P=S.g==='ruba'&&n===4?{s:[[84,3],[50,3],[16,3]],p:POS[4].p}:POS[n],G=GAMES[S.g],fresh=shown!==S.v;shown=S.v;let t='';
  for(let k=1;k<n;k++)t+=chip((o+k)%n,P.s[k-1]);
  if(m<0)t+=chip(0,[50,88]);
  const at=(s,cs,cls='')=>{const p=P.p[(s-o+n)%n];const f=(s-o+n)%n,a=f?P.s[f-1]:[50,104],w=S.win>=0?(S.win-o+n)%n:-1,z=w>0?P.s[w-1]:[50,108];return`<div class="pc ${cls}" style="left:${p[0]}%;top:${p[1]}%;--fx:${a[0]}%;--fy:${a[1]+(f?8:0)}%;--tx:${z[0]}%;--ty:${z[1]+(w>0?8:0)}%">${cs}</div>`};
  if(isTrick(S.g)){
   S.tr.forEach(([s,c],i)=>t+=at(s,card(c),(S.win===s?'win ':'')+(S.win>=0?'fly':fresh&&i===S.tr.length-1?'new':'')));
-  if(S.g==='briscola')t+=`<div class="mid">${S.dk?`<div class="deck">${card(S.tc)}${S.dk>1?card(null):''}</div>`+(S.dk===1?'1 carta':S.dk+' carte'):`<svg class="sym"><use href="#s${S.ts}"/></svg>briscola`}</div>`;
+  if(S.g==='tressette'&&S.dk)t+=dkc();
+  if(S.g==='briscola')t+=`<div class="mid" ${n===2?'style="left:20%"':n===3?'style="left:17%;top:75%"':''}>${S.dk?`<div class="deck">${card(S.tc)}${S.dk>1?card(null):''}</div>`+(S.dk===1?'1 carta':S.dk+' carte'):`<svg class="sym"><use href="#s${S.ts}"/></svg>briscola`}</div>`;
   else if(S.call!=null)t+=`<div class="mid"><svg class="sym"><use href="#s${S.ts}"/></svg>${RANK[R(S.call)]}<br>almeno ${bidGoal(S.bid.b)}</div>`;
   else if(S.bid)t+=`<div class="mid" style="font-size:16px">${S.bid.s<0?'Asta aperta':`<b>${esc(S.seats[S.bid.s].nm)}</b><br>${bidText(S.bid.b)}`}</div>`}
- else if(S.g==='scopa'){const w=S.show;t+=`<div class="gr">${S.tb.map(c=>card(c,w&&w.t.includes(c)?'take':'').replace('style="',`style="--t:${(c*7)%9-4}deg;`)).join('')}${w?card(w.c,'pl1'):''}${!S.tb.length&&!w?'<span class="note">Tavola vuota</span>':''}</div>`}
+ else if(S.g==='scopa'||S.g==='ruba'){const w=S.show;if(S.dk)t+=dkc();if(S.g==='ruba'&&m>=0)t+=`<div class="mymz">${S.top[m]!=null?card(S.top[m]):''}${S.cn[m]?S.cn[m]+' tue':''}</div>`;t+=`<div class="gr" ${S.g==='ruba'?`style="inset:46% 62px 3%"`:n<4?'style="inset:27% 62px 3%"':''}>${S.tb.map(c=>card(c,w&&w.t.includes(c)?'take':'').replace('style="',`style="--t:${(c*7)%9-4}deg;`)).join('')}${w?card(w.c,'pl1'):''}${!S.tb.length&&!w?'<span class="note">Tavola vuota</span>':''}</div>`}
  else S.hands.forEach((h,s)=>{if(s===m&&S.g==='cucu'&&!S.rev)return;if(!h.length||(s===m&&S.g==='sette'))return;
   t+=at(s,h.map((c,i)=>card(S.rev||s===m||(S.g==='sette'&&(i>0||S.stay[s]===2))?c:null)).join(''))});
- const h=m<0?[]:arrange(S.hands[m]),deal=dealing(),my=m>=0&&S.turn===m&&!S.w&&!sent,L=my&&isTrick(S.g)&&S.ph==='play'?legal(S,m):h,can=isTrick(S.g)||S.g==='scopa';
+ const h=m<0?[]:arrange(S.hands[m]),deal=dealing(),my=m>=0&&S.turn===m&&!S.w&&!sent,L=my&&isTrick(S.g)&&S.ph==='play'?legal(S,m):h,can=isTrick(S.g)||S.g==='scopa'||S.g==='ruba';
  const W=Math.min(innerWidth,760)-(h.length>4?48:20),cw=Math.min(h.length>4?76:88,W/3.6,innerHeight*.13),gap=h.length>1?Math.min(6,(W-cw)/(h.length-1)-cw):0;
  app.innerHTML=`<div id="play"><header class="bar"><h2>${esc(G.nm)}</h2>${chatBtn(1)}<button data-a="score">Punti</button><button data-a="menu">Menu</button></header>
  <main class="tb">${t}</main><div class="say ${my?'me':''}" aria-live="polite">${say(m,my)}</div>${ordBar(can?h.length:0)}
- <div class="hd ${deal?'deal':''}">${h.length?h.map((c,i)=>`<button ${can?`data-a="card" data-v="${c}"`:'disabled'} class="${sel===c?'sel':''} ${L.includes(c)?'':'no'} ${nu.includes(c)?'nu':''}" style="${fan(i,h.length)}width:${cw}px;${i?`margin-left:${gap}px`:''}${can?'':';opacity:1'}" aria-label="${cname(c)}">${card(c)}</button>`).join(''):`<p class="note">${m<0?'Stai guardando questa partita.':S.g==='cucu'&&S.sc[m]<=0?'Hai finito le vite: guarda gli altri.':''}</p>`}</div></div>`;
+ <div class="hd ${deal?'deal':''}" style="min-height:${Math.round(cw*1.6+38)}px">${h.length?h.map((c,i)=>`<button ${can?`data-a="card" data-v="${c}"`:'disabled'} class="${sel===c?'sel':''} ${L.includes(c)?'':'no'} ${nu.includes(c)?'nu':''}" style="${fan(i,h.length)}width:${cw}px;${i?`margin-left:${gap}px`:''}${can?'':';opacity:1'}" aria-label="${cname(c)}">${card(c)}</button>`).join(''):`<p class="note">${m<0?'Stai guardando questa partita.':S.g==='cucu'&&S.sc[m]<=0?'Hai finito le vite: guarda gli altri.':''}</p>`}</div></div>`;
  feel(my,fresh)}
+const dkc=()=>`<div class="dkc">${card(null)}${S.dk}</div>`;
 let was=false;
 function feel(my,fresh){if(fresh&&(S.tr&&S.tr.length||S.show||S.dec||S.g==='scala'))sound('card');if(my&&!was){try{navigator.vibrate?.(60)}catch{}sound('turn')}was=my}
 function chip(s,p,cl=''){
@@ -710,11 +734,12 @@ function chip(s,p,cl=''){
  if(S.g==='cucu')i=S.sc[s]>0?S.sc[s]+(S.sc[s]===1?' vita':' vite'):'fuori';
  else if(S.g==='sette')i=S.d===s?'banco':['',' sta','sballa'][S.stay[s]]||S.sc[s]+' p.';
  else if(S.g==='scala'||S.g==='dubito')i=S.hands[s].length+(S.hands[s].length===1?' carta':' carte');
+ else if(S.g==='ruba')i=S.cn[s]+(S.cn[s]===1?' carta':' carte');
  else if(S.g==='scopa')i=S.cn[s%S.T]+' prese';
  else if(S.ph==='bid')i=S.bid.out.includes(s)?'passo':S.bid.s===s?bidText(S.bid.b):'';
  else if(S.call!=null&&(s===S.bid.s||s===S.par))i=s===S.bid.s?'chiama':'socio';
  else i=S.tk[s]+(S.tk[s]===1?' presa':' prese');
- return`<button class="st ${cl} ${now?'now':''} ${q.off?'off':''}" style="left:${p[0]}%;top:${p[1]}%" data-a="seat" data-v="${s}">${avatar(q.av,s%S.T)}<b>${esc(q.nm)}</b><small>${q.off&&!q.b?'scollegato':q.b||!q.p?(i||'computer'):i||'&nbsp;'}</small></button>`}
+ return`<button class="st ${cl} ${now?'now':''} ${q.off?'off':''}" style="left:${p[0]}%;top:${p[1]}%" data-a="seat" data-v="${s}">${avatar(q.av,s%S.T)}<b>${esc(q.nm)}</b><small>${q.off&&!q.b?'scollegato':q.b||!q.p?(i||'computer'):i||'&nbsp;'}</small>${S.g==='ruba'&&S.top[s]!=null?`<span class="mz">${card(S.top[s],S.show&&S.show.m===s?'hot':'')}</span>`:''}</button>`}
 function bidText(b){return RANK[bidRank(b)]+(b>9?' a '+bidGoal(b):'')}
 function say(m,my){
  const x=S.msg?esc(S.msg)+(/[.!?]$/.test(S.msg)?' ':'. '):'';
@@ -755,8 +780,8 @@ const A={
  create:()=>create(false),solo:()=>create(true),join:()=>join($('code').value),rejoin:()=>join(store.get('last').code),resume,
  async share(){const u=!inClaude&&location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+code:'',tx=u?'Giochiamo a carte! Tavolo '+code+': '+u:code;
   try{if(u&&navigator.share)await navigator.share({text:tx});else{await navigator.clipboard.writeText(tx);openSheet(`<h2>Copiato</h2><p>${esc(tx)}</p><button data-a="close">Chiudi</button>`)}}catch(e){if(e.name!=='AbortError')openSheet(`<h2>Manda questo agli altri</h2><p style="overflow-wrap:anywhere;user-select:all">${esc(tx)}</p><button data-a="close">Chiudi</button>`)}},
- game(v){S.g=v;const G=GAMES[v];if(!G.n.includes(S.n))S.n=G.n.find(x=>x>=S.pl.length)||G.n[0];S.goal=G.goal[1];commit()},
- n(v){S.n=+v;commit()},tm(v){S.tm=+v;commit()},goal(v){S.goal=+v;commit()},
+ game(v){S.g=v;const G=GAMES[v];fitN();S.goal=G.goal[1];commit()},
+ n(v){S.n=+v;S.man=1;commit()},tm(v){S.tm=+v;commit()},goal(v){S.goal=+v;commit()},
  up(v){v=+v;if(v>1)[S.pl[v-1],S.pl[v]]=[S.pl[v],S.pl[v-1]];else S.pl.push(S.pl.splice(1,1)[0]);commit()},
  kick(v){leaveSeat(v)},begin,rules:()=>rules(S.g),close(){closeSheet();render()},
  edit(){editor()},avtab(v){avTab=+v;editor()},avset(v){const[i,x]=v.split('.');const a=[...me.av];a[+i]=(+x).toString(16);me.av=a.join('');avDirty=true;editor()},avrnd(){me.av=rndAv();avDirty=true;editor()},
@@ -772,15 +797,17 @@ const A={
  card(v){v=+v;if(sel===v)return A.playsel();sel=v;render()},
  playsel(){const m=mine();if(sel==null||S.turn!==m||S.w||sent)return;
   if(S.g==='scopa'){const o=takes(sel,S.tb);if(o.length>1)return openSheet(`<h2>Cosa prendi?</h2>${o.map((k,i)=>`<button class="opt" data-a="take" data-v="${i}">${k.map(c=>card(c)).join('')}</button>`).join('')}<button data-a="close">Annulla</button>`);return move({t:'play',c:sel,x:o[0]||[]})}
+  if(S.g==='ruba'){const o=steals(S,m,sel);if(o.length>1)return openSheet(`<h2>Cosa prendi?</h2>${o.map(x=>`<button class="opt" data-a="steal" data-v="${x.k}">${card(x.m!=null?S.top[x.m]:x.t)}<span>${x.m!=null?'Il mazzetto di '+esc(S.seats[x.m].nm)+' ('+S.cn[x.m]+' carte)':'La carta in tavola'}</span></button>`).join('')}<button data-a="close">Annulla</button>`);return move({t:'play',c:sel,x:o[0]?o[0].k:null})}
   if(!legal(S,m).includes(sel)){sel=null;render();return openSheet('<h2>Devi rispondere al seme</h2><p>Hai carte del seme giocato per primo: scegli una di quelle illuminate.</p><button data-a="close">Ho capito</button>')}
   move({t:'play',c:sel})},
  take(v){const c=sel;if(c==null||S.turn!==mine())return closeSheet();move({t:'play',c,x:takes(c,S.tb)[v]})},
  pick(v){v=+v;sels=sels.includes(v)?sels.filter(c=>c!==v):[...sels,v];render()},
  stage(){if(meld(sels)){stage.push([...sels]);sels=[];render()}},unstage(){stage=[];render()},open(){move({t:'meld',x:stage})},lay1(){move({t:'meld',x:[[...sels]]})},
  att(v){move({t:'att',i:+v,c:sels[0]})},disc(){move({t:'disc',c:sels[0]})},lay(v){move({t:'lay',x:[...sels],r:+v})},
+ steal(v){const c=sel;if(c==null||S.turn!==mine())return closeSheet();move({t:'play',c,x:v})},
  bid:v=>move({t:'bid',b:+v}),suit:v=>move({t:'suit',s:+v}),mv:v=>move({t:v}),
  next(){if(S.ph!=='res')return;newRound(Q);commit()},again(){if(S.ph!=='end')return;begin()},
- tolobby(){closeSheet();S.ph='lobby';S.seats=null;S.res=S.wn=S.hands=S.show=null;S.w=0;S.turn=-1;sel=null;commit()}};
+ tolobby(){closeSheet();S.ph='lobby';S.seats=null;S.man=0;fitN();S.res=S.wn=S.hands=S.show=null;S.w=0;S.turn=-1;sel=null;commit()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&Date.now()-justDragged>60){A[b.dataset.a](b.dataset.v)}else if(e.target.classList.contains('sh')&&!sheetFor.startsWith('res'))A.close()});
 document.addEventListener('input',e=>{if(e.target.id==='nm'){me.nm=e.target.value.trim().slice(0,14);store.set('nm',me.nm)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')A.join();if(e.key==='Enter'&&e.target.id==='msg')A.sendmsg();if(e.key==='Escape'&&!sheetFor.startsWith('res'))A.close()});
