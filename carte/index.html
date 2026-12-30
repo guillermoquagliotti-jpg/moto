@@ -159,7 +159,7 @@ input::placeholder{color:#8fb5bb}
 .bar h2{font-size:20px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 2px 0 #0006}
 .bar button,.chatb{min-height:44px;padding:4px 12px;font-size:14px}
 .chatb{position:relative}.chatb u{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;text-decoration:none;text-align:center;padding:0 5px}.chatb u:empty{display:none}
-.tb{position:relative;overflow:hidden;min-height:240px;margin:2px 6px 6px;border-radius:34px;border:9px solid #6b3c1d;border-color:#8a5229 #6b3c1d #45240f;box-shadow:0 0 0 1px #2a1408,0 10px 22px #0008,inset 0 0 0 2px #2a1408,inset 0 0 0 5px #f7bd3a73,inset 0 6px 34px #000a;
+.tb{position:relative;overflow:hidden;min-height:0;margin:2px 6px 6px;border-radius:34px;border:9px solid #6b3c1d;border-color:#8a5229 #6b3c1d #45240f;box-shadow:0 0 0 1px #2a1408,0 10px 22px #0008,inset 0 0 0 2px #2a1408,inset 0 0 0 5px #f7bd3a73,inset 0 6px 34px #000a;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(75% 65% at 50% 42%,#ffe9b038,#0000),radial-gradient(90% 85% at 50% 45%,var(--cloth),var(--edge))}
 .tb::before{content:"";position:absolute;left:50%;top:56%;width:min(58%,250px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #fff;outline:1px solid #fff;outline-offset:-12px;border-radius:22px;opacity:.07}
 .st{position:absolute;transform:translate(-50%,0)!important;width:82px;background:none;box-shadow:none;padding:0;text-align:center;min-height:44px;line-height:1.15;display:flex;flex-direction:column;align-items:center;font-weight:400;border-radius:12px}
@@ -283,7 +283,7 @@ const GAMES={
  tressette:{nm:'Tressette',sub:'Testa a testa o a squadre',n:[2,4,6],goal:[11,21,31],gl:'punti',rules:['In 2 si parte con 10 carte e dopo ogni presa si pesca: la carta pescata la vedono entrambi.','Si gioca tutta la mano: 10 carte in 4, 6 carte in 6 (senza i quattro Quattro).','Bisogna rispondere al seme. Non c’è briscola.','Ordine: Tre, Due, Asso, Re, Cavallo, Fante, 7, 6, 5, 4.','Asso 1 punto; Tre, Due e figure un terzo; ultima presa 1 punto.','Le accuse (napoletana, buongioco) non sono previste.']},
  perdere:{nm:'Tressette a perdere',sub:'Meno punti fai, meglio è',n:[3,4,5,6],goal:[11,21,31],gl:'punti e si perde',rules:['Come il tressette, ma vince chi fa meno punti. Ognuno per sé.','In 3 si toglie il Quattro di denari, in 6 i quattro Quattro.','Chi prende tutti i punti fa cappotto: lui 0, gli altri 11.','Quando qualcuno arriva al limite, vince chi ha il punteggio più basso.']},
  cucu:{nm:'Cucù',sub:'Una carta, tre vite, si ride',n:[3,4,5,6],goal:[2,3,5],gl:'vite',rules:['Una carta a testa. A turno la tieni o la scambi con chi viene dopo di te.','Chi ha il Re dice «cucù» e blocca lo scambio.','Il mazziere, ultimo, può cambiare con il mazzo.','Si scoprono le carte: la più bassa perde una vita (in parità, tutti quelli che ce l’hanno). L’Asso è la più bassa.','Vince l’ultimo che resta.']},
- scala:{nm:'Scala 40',sub:'Con le carte francesi',n:[2,3,4,5,6],goal:[101,201,301],gl:'punti e si perde',rules:['Due mazzi francesi con 4 jolly, 13 carte a testa. A ogni turno: peschi, cali se vuoi, scarti.','Combinazioni: 3 o 4 carte uguali di semi diversi, oppure scale di almeno 3 carte dello stesso seme. Al massimo un jolly per combinazione.','La prima volta devi calare almeno 40 punti tutti insieme. Figure 10, Asso 11 (vale 1 in Asso-2-3), il jolly vale la carta che sostituisce.','Solo dopo aver aperto puoi prendere lo scarto, attaccare carte alle combinazioni in tavola e riprendere un jolly mettendo la carta giusta.','Chiudi scartando l’ultima carta. Gli altri pagano le carte in mano: figure 10, Asso 11, jolly 25. Chi non ha mai aperto paga 100.','Finito il mazzo si rimescolano gli scarti. Se finisce una seconda volta, la mano si chiude e pagano tutti.','Quando qualcuno arriva al limite, vince chi ha meno punti.']},
+ scala:{nm:'Scala 40',sub:'Con le carte francesi',n:[2,3,4,5,6],goal:[101,201,301],gl:'punti e si perde',rules:['Due mazzi francesi con 4 jolly, 13 carte a testa. A ogni turno: peschi, cali se vuoi, scarti.','Combinazioni: 3 o 4 carte uguali di semi diversi, oppure scale di almeno 3 carte dello stesso seme. Al massimo un jolly per combinazione.','La prima volta devi calare almeno 40 punti tutti insieme. Figure 10, Asso 11 (vale 1 in Asso-2-3), il jolly vale la carta che sostituisce.','Se non hai ancora aperto puoi prendere lo scarto solo se con quella carta apri subito, nello stesso turno. Dopo aver aperto puoi prenderlo sempre.','Dopo aver aperto puoi anche attaccare carte alle combinazioni in tavola e riprendere un jolly mettendo la carta giusta.','Non puoi scartare una carta che attacca a una combinazione in tavola, nemmeno se non hai aperto. Fanno eccezione lo scarto di chiusura e il caso in cui attaccano tutte le tue carte.','Chiudi scartando l’ultima carta. Gli altri pagano le carte in mano: figure 10, Asso 11, jolly 25. Chi non ha mai aperto paga 100.','Finito il mazzo si rimescolano gli scarti. Se finisce una seconda volta, la mano si chiude e pagano tutti.','Quando qualcuno arriva al limite, vince chi ha meno punti.']},
  dubito:{nm:'Dubito',sub:'Si bluffa, e si smaschera',n:[3,4,5,6],goal:[1,3,5],gl:'mani vinte',rules:['Tutte le carte distribuite (in 3 e in 6 senza i quattro Quattro). Chi inizia mette da 1 a 4 carte coperte e dichiara un valore: vero o falso che sia.','Il giocatore dopo può aggiungere altre carte dichiarando lo stesso valore, oppure dire «Dubito».','Se chi ha giocato mentiva, prende tutto il mucchio. Se era sincero, lo prende chi ha dubitato. Chi aveva ragione ricomincia.','Chi ha in mano tutte e quattro le carte di un valore le elimina.','Vince chi resta senza carte e non viene smascherato.']},
  ruba:{nm:'Rubamazzo',sub:'Veloce e dispettoso',n:[2,3,4],goal:[1,3,5],gl:'mani vinte',rules:['3 carte alla volta e 4 in tavola, finché finisce il mazzo.','Con una carta prendi dalla tavola una carta dello stesso valore, e la metti nel tuo mazzetto. L’ultima carta giocata resta in cima, visibile.','Se hai una carta uguale a quella in cima al mazzetto di un altro, glielo rubi tutto.','Se puoi prendere, devi farlo. Se hai più possibilità, scegli tu.','A fine mano le carte rimaste vanno a chi ha preso per ultimo. Vince la mano chi ha più carte.']},
  sette:{nm:'Sette e mezzo',sub:'Contro il banco, a rotazione',n:[2,3,4,5,6],goal:[1,2,3],gl:'giri di banco',rules:['Una carta coperta, poi chiedi carta o stai. Chi supera 7½ sballa.','Le figure valgono ½. Il Re di denari è la matta: vale quello che conviene (½ se è da solo).','Il banco gioca per ultimo e vince in parità.','Si vince o si perde 1 punto; 7½ con due carte vale 2. Il banco gira a ogni mano. Niente soldi, solo punti.']}
@@ -328,6 +328,11 @@ function groups(h){ // tutte le combinazioni possibili in una mano
 function bestSet(h,keep=1){let best={p:0,m:[]},n=0;const G=groups(h).sort((a,b)=>b.p-a.p);
  const go=(i,used,m,p)=>{if(p>best.p)best={p,m};if(++n>5000)return;for(let j=i;j<G.length;j++)if(G[j].c.length+used.length<=h.length-keep&&!G[j].c.some(c=>used.includes(c)))go(j+1,[...used,...G[j].c],[...m,G[j].c],p+G[j].p)};
  go(0,[],[],0);return best}
+/* Chi non ha aperto può prendere lo scarto solo se con quella carta riesce ad aprire: trova le combinazioni (almeno 40 punti, compresa la carta), o null */
+function openWith(h,up){let n=0;const rec=(r,need,must)=>{if(++n>600||r.reduce((t,c)=>t+(jol(c)?11:fpt(c)),0)<need)return null;const G=groups(r).filter(g=>(must==null||g.c.includes(must))&&g.c.length<r.length).sort((a,b)=>b.p-a.p);
+ for(const g of G)if(g.p>=need)return[g.c];for(const g of G){const q=rec(r.filter(c=>!g.c.includes(c)),need-g.p,null);if(q)return[g.c,...q]}return null};return up==null?null:rec([up,...h],40,up)}
+/* Scala 40: non si scarta una carta che attacca in tavola, salvo per chiudere o se attaccano tutte */
+function discOk(S,s,c){const h=S.hands[s],on=x=>S.me.some(m=>attach(m,x));return S.g!=='scala'||h.length===1||!on(c)||h.every(on)}
 function drawF(Q){const H=Q.H,S=Q.S;if(!H.deck.length){H.rs=(H.rs||0)+1;H.deck=shuffle(H.disc.splice(0,H.disc.length-1))}const c=H.deck.pop();S.dk=H.deck.length;return c}
 /* --- Dubito --- */
 function quads(S,s){const h=S.hands[s];for(let k=1;k<11;k++)if(h.filter(c=>R(c)===k).length===4){S.hands[s]=S.hands[s].filter(c=>R(c)!==k);S.gone.push(k);S.msg+=(S.msg?' ':'')+nameOf(S,s)+' elimina quattro '+RANK[k]+'.'}}
@@ -336,7 +341,7 @@ function startMatch(Q){const S=Q.S;S.T=teamsFor(S.g,S.n,S.tm);S.sc=Array(S.T).fi
 function nextAlive(S,s){do s=(s+1)%S.n;while(S.g==='cucu'&&S.sc[s]<=0);return s}
 function newRound(Q){
  const S=Q.S,n=S.n;S.d=nextAlive(S,S.d);S.r++;
- Object.assign(S,{ph:'play',res:null,wn:null,w:0,tr:[],win:-1,msg:'',hands:Array.from({length:n},()=>[]),tk:Array(n).fill(0),turn:nextAlive(S,S.d),show:null,tb:null,sw:null,cn:null,tc:null,ts:null,dk:0,bid:null,call:null,par:-1,rev:0,stay:null,me:null,op:null,dr:0,up:null,top:null,dec:null,pn:0,gone:null,rv:null});
+ Object.assign(S,{ph:'play',res:null,wn:null,w:0,tr:[],win:-1,msg:'',hands:Array.from({length:n},()=>[]),tk:Array(n).fill(0),turn:nextAlive(S,S.d),show:null,tb:null,sw:null,cn:null,tc:null,ts:null,dk:0,bid:null,call:null,par:-1,rev:0,stay:null,me:null,mu:null,op:null,dr:0,up:null,top:null,dec:null,pn:0,gone:null,rv:null});
  Q.H={deck:[],cap:Array.from({length:n},()=>[]),last:-1};
  const H=Q.H,deal=k=>{for(let i=0;i<n;i++)for(let j=0;j<k;j++)S.hands[i].push(H.deck.pop())};
  if(EX[S.g]){S.z=null;EX[S.g].deal(Q);return}
@@ -409,15 +414,16 @@ function act(Q,s,a){
  if(SK(S.g)){
   const rm=x=>S.hands[s]=S.hands[s].filter(c=>!x.includes(c));
   if(!S.dr){if(a.t==='draw'){h.push(drawF(Q));S.msg=nameOf(S,s)+' pesca'}
-   else if(a.t==='up'&&S.op[s]){h.push(H.disc.pop());S.up=H.disc.length?H.disc[H.disc.length-1]:null;S.msg=nameOf(S,s)+' prende lo scarto'}else return false;S.dr=1;return true}
+   else if(a.t==='up'&&S.up!=null&&(S.op[s]||openWith(h,S.up))){if(!S.op[s])S.mu=S.up;h.push(H.disc.pop());S.up=H.disc.length?H.disc[H.disc.length-1]:null;S.msg=nameOf(S,s)+' prende lo scarto'}else return false;S.dr=1;return true}
+  if(a.t==='back'){if(S.mu==null)return false;rm([S.mu]);H.disc.push(S.mu);S.up=S.mu;S.mu=null;S.dr=0;S.msg=nameOf(S,s)+' rimette lo scarto';return true}
   if(a.t==='meld'){
    if(!Array.isArray(a.x)||!a.x.length)return false;const ms=a.x.map(meld),all=a.x.flat();
    if(ms.some(m=>!m)||new Set(all).size!==all.length||!all.every(c=>h.includes(c))||all.length>=h.length)return false;
-   if(!S.op[s]&&ms.reduce((x,m)=>x+m.p,0)<40)return false;
+   if(!S.op[s]&&ms.reduce((x,m)=>x+m.p,0)<40||S.mu!=null&&!all.includes(S.mu))return false;S.mu=null;
    S.msg=nameOf(S,s)+(S.op[s]?' cala':' apre');S.op[s]=1;S.me.push(...ms.map(m=>m.c));rm(all);return true}
   if(a.t==='att'){const m=S.me[a.i];if(!S.op[s]||!m||!h.includes(a.c)||h.length<2)return false;const o=attach(m,a.c);if(!o)return false;
    S.me[a.i]=o.c;rm([a.c]);if(o.j!=null)S.hands[s].push(o.j);S.msg=nameOf(S,s)+(o.j!=null?' riprende il jolly':' attacca');return true}
-  if(a.t==='disc'){if(!h.includes(a.c))return false;rm([a.c]);H.disc.push(a.c);S.up=a.c;S.dr=0;S.msg='';
+  if(a.t==='disc'){if(!h.includes(a.c)||S.mu!=null||!discOk(S,s,a.c))return false;rm([a.c]);H.disc.push(a.c);S.up=a.c;S.dr=0;S.msg='';
    if(!S.hands[s].length){S.msg=nameOf(S,s)+' chiude!';S.turn=-1;S.w=2200}else if(!H.deck.length&&H.rs){S.msg='Il mazzo è finito due volte: mano chiusa.';S.turn=-1;S.w=2200}else S.turn=(s+1)%n;return true}
   return false}
  if(S.g==='dubito'){
@@ -522,11 +528,12 @@ function bot(Q,s){
  if(S.g==='ruba'){let b=null,v=-1;for(const c of h)for(const o of steals(S,s,c)){const w=o.m!=null?S.cn[o.m]+1:2;if(w>v){v=w;b={t:'play',c,x:o.k}}}return b||{t:'play',c:maxBy(h,c=>h.filter(x=>R(x)===R(c)).length+rnd(5)/10)}}
  if(S.g==='cucu')return{t:R(h[0])<=(s===S.d?5:4)?'swap':'keep'};
  if(SK(S.g)){
-  if(!S.dr){if(S.op[s]&&S.up!=null){const a=bestSet([...h,S.up]).p>bestSet(h).p||S.me.some(m=>attach(m,S.up));if(a)return{t:'up'}}return{t:'draw'}}
+  if(!S.dr){if(S.op[s]&&S.up!=null){const a=bestSet([...h,S.up]).p>bestSet(h).p||S.me.some(m=>attach(m,S.up));if(a)return{t:'up'}}else if(!S.op[s]&&S.up!=null&&openWith(h,S.up))return{t:'up'};return{t:'draw'}}
+  if(S.mu!=null)return{t:'meld',x:openWith(h.filter(c=>c!==S.mu),S.mu)};
   const b=bestSet(h);if(b.m.length&&(S.op[s]||b.p>=40))return{t:'meld',x:b.m};
   if(S.op[s]&&h.length>1)for(const c of h)if(!jol(c)||h.length<5)for(let i=0;i<S.me.length;i++)if(attach(S.me[i],c))return{t:'att',i,c};
   const use=c=>h.reduce((t,x)=>x===c||jol(x)||x%52===c%52?t:t+(fr(x)===fr(c)?2:fu(x)===fu(c)&&Math.abs(fr(x)-fr(c))<3?3-Math.abs(fr(x)-fr(c)):0),0);
-  return{t:'disc',c:maxBy(h,c=>jol(c)?-99:-use(c)*3+fpt(c)*.3)}}
+  return{t:'disc',c:maxBy(h.filter(c=>discOk(S,s,c)),c=>jol(c)?-99:-use(c)*3+fpt(c)*.3)}}
  if(S.g==='dubito'){const D=S.dec,own=k=>h.filter(c=>R(c)===k);
   if(D){const m=own(D.r);if(m.length+D.k>4||!S.hands[D.s].length||rnd(100)<(m.length?6:14)+D.k*7)return{t:'doubt'};return{t:'lay',x:m.length?m:[h[rnd(h.length)]]}}
   const k=maxBy([1,2,3,4,5,6,7,8,9,10].filter(x=>!S.gone.includes(x)),x=>own(x).length+rnd(9)/20);return{t:'lay',r:k,x:own(k).length?own(k):[h[0]]}}
@@ -831,23 +838,24 @@ function table2(){
  let h=m<0?[]:arrange(S.hands[m]);const deal=dealing();if(!my||!sc||!S.dr)stage=[];stage=stage.filter(g=>g.every(c=>h.includes(c)));h=h.filter(c=>!stage.flat().includes(c));sels=sels.filter(c=>h.includes(c));
  let t='',q='';const k0=m<0?0:1,cnt=n-k0;
  for(let k=k0;k<n;k++)t+=chip((o+k)%n,[(k-k0+.5)*100/cnt,1.5],cnt>3?'sm':'');
- if(sc){const one=my&&S.dr&&S.op[m]&&sels.length===1&&S.hands[m].length>1?sels[0]:null;
-  t+=`<div class="ms"><div class="pile"><button data-a="mv" data-v="draw" ${my&&!S.dr?'class="can"':'disabled style="opacity:1"'}>${fcard(null)}Pesca (${S.dk})</button><button data-a="mv" data-v="up" ${my&&!S.dr&&S.op[m]&&S.up!=null?'class="can"':'disabled style="opacity:1"'}>${S.up==null?'':fcard(S.up)}Scarto</button></div>${S.me.map((g,i)=>{const ok=one!=null&&attach(g,one);return`<button data-a="att" data-v="${i}" ${ok?'class="can"':'disabled style="opacity:1"'} aria-label="Combinazione ${i+1}">${g.map(c=>fcard(c)).join('')}</button>`}).join('')}${S.me.length?'':`<p class="note">${S.g==='ramino'?'Nessuna combinazione in tavola.':'Nessuno ha ancora aperto: servono 40 punti.'}</p>`}</div>`;
-  if(my&&!S.dr)q=`<p>${S.op[m]?'Tocca a te: pesca o prendi lo scarto':'Tocca a te: pesca una carta'}</p>`;
+ if(sc){const ow=my&&!S.dr&&!S.op[m]&&S.up!=null&&!!openWith(S.hands[m],S.up),one=my&&S.dr&&S.op[m]&&sels.length===1&&S.hands[m].length>1?sels[0]:null;
+  t+=`<div class="ms"><div class="pile"><button data-a="mv" data-v="draw" ${my&&!S.dr?'class="can"':'disabled style="opacity:1"'}>${fcard(null)}Pesca (${S.dk})</button><button data-a="mv" data-v="up" ${my&&!S.dr&&(S.op[m]||ow)&&S.up!=null?'class="can"':'disabled style="opacity:1"'}>${S.up==null?'':fcard(S.up)}Scarto</button></div>${S.me.map((g,i)=>{const ok=one!=null&&attach(g,one);return`<button data-a="att" data-v="${i}" ${ok?'class="can"':'disabled style="opacity:1"'} aria-label="Combinazione ${i+1}">${g.map(c=>fcard(c)).join('')}</button>`}).join('')}${S.me.length?'':`<p class="note">${S.g==='ramino'?'Nessuna combinazione in tavola.':'Nessuno ha ancora aperto: servono 40 punti.'}</p>`}</div>`;
+  if(my&&!S.dr)q=`<p>${S.op[m]?'Tocca a te: pesca o prendi lo scarto':ow?'Tocca a te: pesca, oppure prendi lo scarto e apri subito':'Tocca a te: pesca una carta'}</p>`;
   else if(my){const M=meld(sels),tot=stage.reduce((x,g)=>x+meld(g).p,0),left=h.length-(M?sels.length:0);
-   q=stage.length?`<p>${stage.length===1?'1 combinazione pronta':stage.length+' combinazioni pronte'}: ${tot} punti${tot<40?', ne servono 40':''}</p>`:sels.length?'':`<p>${S.op[m]?'Scegli carte da calare, attaccare o scartare':'Scegli una carta da scartare, o prepara le combinazioni'}</p>`;
+   q=stage.length?`<p>${stage.length===1?'1 combinazione pronta':stage.length+' combinazioni pronte'}: ${tot} punti${tot<40?', ne servono 40':''}</p>`:sels.length?'':`<p>${S.mu!=null?'Hai preso '+nm(S.mu)+': devi aprire adesso, usando quella carta':S.op[m]?'Scegli carte da calare, attaccare o scartare':'Scegli una carta da scartare, o prepara le combinazioni'}</p>`;
    if(M&&left>0)q+=S.op[m]?'<button data-a="lay1">Cala</button>':`<button data-a="stage">Prepara (${M.p} punti)</button>`;
    else if(sels.length>2)q+=`<p>${M?'Devi tenere una carta da scartare':'Queste carte non formano una combinazione'}</p>`;
-   if(sels.length===1)q+=`<button data-a="disc">Scarta ${nm(sels[0])}</button>`;
+   if(sels.length===1)q+=S.mu!=null?'<p>Prima devi aprire: scegli le carte di una combinazione</p>':discOk(S,m,sels[0])?`<button data-a="disc">Scarta ${nm(sels[0])}</button>`:`<p>${nm(sels[0])} attacca a una combinazione in tavola: non puoi scartarla</p>`;
    if(sels.length===2)q+='<p>Servono almeno 3 carte</p>';
-   if(stage.length)q+=(tot>=40?'<button data-a="open">Apri</button>':'')+'<button data-a="unstage">Annulla</button>'}
+   if(stage.length)q+=(tot>=40?S.mu!=null&&!stage.flat().includes(S.mu)?`<p>Manca ${nm(S.mu)}, la carta che hai preso</p>`:'<button data-a="open">Apri</button>':'')+'<button data-a="unstage">Annulla</button>';
+   if(S.mu!=null&&!stage.length)q+='<button data-a="mv" data-v="back">Rimetti lo scarto</button>'}
  }else{const D=S.dec,V=S.rv;
   t+=`<div class="gr" style="inset:30% 8px 3%;column-gap:18px;flex-direction:column">${V?`<div class="row" style="justify-content:center">${V.cs.map(c=>card(c,R(c)===D.r?'take':'pl1')).join('')}</div>`:S.pn?card(null):''}<p style="text-align:center">${D?`<b style="font-size:20px">${D.k} × ${RANK[D.r]}</b><br>${esc(S.seats[D.s].nm)}`:'Nuovo mucchio'}<br><span class="note">${S.pn===1?'1 carta':S.pn+' carte'} nel mucchio</span></p></div>`;
   if(my){const N=sels.length;q=`<p>${S.msg?esc(S.msg)+' · ':''}${N?(N>4?'Al massimo 4 carte':D?'':'Che valore dichiari?'):D?'Aggiungi carte o dubiti?':'Scegli da 1 a 4 carte'}</p>`;
    if(N&&N<5)q+=D?`<button data-a="lay" data-v="${D.r}">Gioca ${N} × ${RANK[D.r]}</button>`:[1,2,3,4,5,6,7,8,9,10].filter(x=>!S.gone.includes(x)).map(x=>`<button data-a="lay" data-v="${x}">${RANK[x]}</button>`).join('');
    if(D)q+='<button data-a="mv" data-v="doubt">Dubito!</button>'}}
  if(err||hostOff&&!host||!q)q=my&&!q?'<p>Tocca a te</p>':say(m,false);
- const two=h.length>8,per=two?Math.ceil(h.length/2):h.length,W=Math.min(innerWidth,760)-(two||h.length<5?20:44),cw=Math.min(h.length>4?74:84,W/3.6,innerHeight*(two?.095:.13)),gap=per>1?Math.min(5,(W-cw)/(per-1)-cw):0;
+ const two=h.length>(sc?10:8),per=two?Math.ceil(h.length/2):h.length,W=Math.min(innerWidth,760)-(two||h.length<5?20:44),cw=Math.min(h.length>4?74:84,W/3.6,innerHeight*(two?.095:.13)),gap=per>1?Math.min(5,(W-cw)/(per-1)-cw):0;
  const old=document.querySelector('.ms')?.scrollTop||0;
  app.innerHTML=`<div id="play"><header class="bar"><h2>${GAMES[S.g].nm}</h2>${chatBtn(1)}<button data-a="score" aria-label="Punti">${ic('cup')}</button><button data-a="menu" aria-label="Menu">${ic('menu')}</button></header><main class="tb">${t}</main><div class="say ${my?'me':''}" aria-live="polite">${q}</div>${ordBar(h.length)}<div class="hd ${two?'two':''} ${deal?'deal':''}">${h.map((c,i)=>(two&&i===per?'<i style="flex-basis:100%"></i>':'')+`<button data-a="pick" data-v="${c}" aria-pressed="${sels.includes(c)}" aria-label="${nm(c)}" class="${sels.includes(c)?'sel':''} ${nu.includes(c)?'nu':''}" style="${two?`--i:${i};`:fan(i,h.length)}width:${cw}px;${i%per?`margin-left:${gap}px`:''}">${C(c)}</button>`).join('')||`<p class="note">${m<0?'Stai guardando questa partita.':'Mano vuota'}</p>`}</div></div>`;
  const ms=document.querySelector('.ms');if(ms)ms.scrollTop=old;
